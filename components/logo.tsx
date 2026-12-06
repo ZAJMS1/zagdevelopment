@@ -1,43 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ZagMark } from "@/components/zag-mark";
 import { cn } from "@/lib/cn";
 
-export function Logo({
-  className,
-  showWordmark = true,
-}: {
-  className?: string;
-  showWordmark?: boolean;
-}) {
+export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
       aria-label="ZAG Development home"
-      className={cn(
-        "group inline-flex items-center gap-2.5 font-display tracking-tight",
-        className,
-      )}
+      className={cn("group inline-flex items-center gap-2.5", className)}
     >
-      <span className="relative inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-md ring-1 ring-[var(--border)] transition group-hover:ring-[var(--border-strong)]">
-        <Image
-          src="/logo-icon.png"
-          alt=""
-          width={64}
-          height={64}
-          priority
-          className="h-full w-full object-contain"
-        />
-      </span>
-      {showWordmark && (
-        <span className="flex items-baseline gap-1.5">
-          <span className="text-[15px] font-semibold leading-none text-[var(--fg)]">
-            ZAG
-          </span>
-          <span className="text-[11px] font-medium uppercase leading-none tracking-[0.18em] text-[var(--fg-subtle)]">
-            Development
-          </span>
+      <ZagMark className="h-[18px] w-auto transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110" />
+      <span className="flex items-baseline gap-1.5 leading-none">
+        <span className="text-[17px] font-[850] tracking-[-0.02em] [font-stretch:125%]">ZAG</span>
+        <span className="hidden text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[var(--fg-subtle)] [font-stretch:125%] sm:inline">
+          Development
         </span>
-      )}
+      </span>
     </Link>
   );
 }

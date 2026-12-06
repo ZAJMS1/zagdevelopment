@@ -1,179 +1,203 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * ZAG design system
+ *
+ * Three colors, picked with the one-accent method:
+ *   paper   the light neutral field, a cool off-white with a soft paper grain
+ *   navy    the dark color, taken straight from the ZAG logo; used for type
+ *           and for the dark sections
+ *   copper  the accent, about 150 degrees around the color wheel from navy.
+ *           Used sparingly: the main button and one highlighted word.
+ * The logo keeps its own silver and graphite; they appear only inside the mark.
+ *
+ * One typeface: Archivo, a variable grotesque with a width axis. Headlines
+ * run it expanded, which echoes the wide ZAG wordmark; body copy runs it at
+ * normal width.
+ */
 
 @theme {
-  --color-bg: #15181d;
-  --color-surface: #1d2128;
-  --color-surface-2: #262b34;
-  --color-border: #2f343d;
-  --color-border-strong: #3a414c;
-  --color-fg: #eef1f6;
-  --color-fg-muted: #b1b8c4;
-  --color-fg-subtle: #7c8493;
+  --color-navy: #0b2a47;
+  --color-navy-2: #10345a;
+  --color-navy-3: #163d66;
+  --color-navy-line: #234a72;
+  --color-copper: #f0661e;
+  --color-paper: #e8e9eb;
+  --color-paper-2: #dcdee2;
+  --color-paper-line: #c9cdd3;
 
-  --color-navy-50: #eef3fa;
-  --color-navy-100: #d3e0f0;
-  --color-navy-200: #a9c0df;
-  --color-navy-300: #7497c6;
-  --color-navy-400: #4671a8;
-  --color-navy-500: #2c5489;
-  --color-navy-600: #1e3a5f;
-  --color-navy-700: #18304d;
-  --color-navy-800: #142640;
-  --color-navy-900: #0e1a2c;
+  /* Logo colors, sampled from the original artwork. Mark only. */
+  --color-logo-navy: #0d3960;
+  --color-logo-silver: #a5a5a5;
+  --color-logo-graphite: #353533;
 
-  --color-silver-50: #f7f8fa;
-  --color-silver-100: #eaeced;
-  --color-silver-200: #d6dadd;
-  --color-silver-300: #c7ccd1;
-  --color-silver-400: #9ea4ad;
-  --color-silver-500: #777e87;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-card: 28px;
 }
 
-:root {
+/* Tone tokens. Light is the default; any element with data-tone="dark" flips
+   its subtree, which is how sections alternate between paper and navy.
+   --brand is the solid color for small marks, focus rings and secondary
+   fills: navy on paper, paper on navy. */
+:root,
+[data-tone="light"] {
+  --bg: var(--color-paper);
+  --texture: url("/textures/paper.webp");
+  --surface: #f3f4f6;
+  --surface-2: var(--color-paper-2);
+  --line: var(--color-paper-line);
+  --fg: var(--color-navy);
+  --fg-muted: #4a5b70;
+  --fg-subtle: #56657a;
+  --brand: var(--color-navy);
+  --on-brand: #f3f4f6;
+  --accent-ink: #a8400c;
+  --mark-navy: var(--color-logo-navy);
+  --mark-silver: var(--color-logo-silver);
+  --mark-graphite: var(--color-logo-graphite);
+}
+
+/* On navy the mark uses the standard reversed version: navy pieces turn
+   paper so the logo stays visible. */
+[data-tone="dark"] {
+  --bg: var(--color-navy);
+  --texture: url("/textures/paper-dark.webp");
+  --surface: var(--color-navy-2);
+  --surface-2: var(--color-navy-3);
+  --line: var(--color-navy-line);
+  --fg: #eef0f3;
+  --fg-muted: #b6c1ce;
+  --fg-subtle: #9aa8b9;
+  --brand: #eef0f3;
+  --on-brand: var(--color-navy);
+  --accent-ink: var(--color-copper);
+  --mark-navy: #eef0f3;
+  --mark-silver: var(--color-logo-silver);
+  --mark-graphite: #5f6f82;
   color-scheme: dark;
-  --bg: var(--color-bg);
-  --surface: var(--color-surface);
-  --surface-2: var(--color-surface-2);
-  --border: var(--color-border);
-  --border-strong: var(--color-border-strong);
-  --fg: var(--color-fg);
-  --fg-muted: var(--color-fg-muted);
-  --fg-subtle: var(--color-fg-subtle);
-  --accent: var(--color-navy-500);
-  --accent-strong: var(--color-navy-400);
-  --ring: color-mix(in oklab, var(--color-navy-400) 60%, white);
-}
-
-.light {
-  color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f7f8fa;
-  --surface-2: #eef1f5;
-  --border: #e2e6ec;
-  --border-strong: #c8cfd8;
-  --fg: #11161e;
-  --fg-muted: #4a525e;
-  --fg-subtle: #6c7480;
-  --accent: var(--color-navy-600);
-  --accent-strong: var(--color-navy-700);
-  --ring: color-mix(in oklab, var(--color-navy-600) 70%, white);
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-  }
-  html,
-  body {
-    background-color: var(--bg);
-    color: var(--fg);
-  }
   html {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    background: var(--color-navy);
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    background: var(--bg) var(--texture);
+    color: var(--fg);
+    font-size: 17px;
+    line-height: 1.5;
   }
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-  }
-  ::selection {
-    background: color-mix(in oklab, var(--accent) 45%, transparent);
+  [data-tone] {
+    background-color: var(--bg);
+    background-image: var(--texture);
+    background-size: 384px 384px;
     color: var(--fg);
   }
+  ::selection {
+    background: var(--color-copper);
+    color: var(--color-navy);
+  }
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+    border-radius: 8px;
   }
-
-  html,
-  body,
-  body * {
-    transition:
-      background-color 0.45s ease,
-      border-color 0.45s ease,
-      color 0.45s ease,
-      fill 0.45s ease,
-      stroke 0.45s ease,
-      box-shadow 0.45s ease;
+  /* Lenis smooth scrolling */
+  html.lenis,
+  html.lenis body {
+    height: auto;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html,
-    body,
-    body * {
-      transition: none !important;
-    }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
 }
 
-@utility container-narrow {
+/* Typography scale */
+@utility display-xl {
+  font-size: clamp(2.5rem, 5.4vw, 5.1rem);
+  line-height: 0.98;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@utility display-lg {
+  font-size: clamp(2.1rem, 4.6vw, 4.25rem);
+  line-height: 1.02;
+  font-weight: 760;
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@utility display-md {
+  font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+  line-height: 1.08;
+  font-weight: 720;
+  font-stretch: 106%;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+@utility title {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  font-weight: 650;
+  font-stretch: 104%;
+  letter-spacing: -0.012em;
+}
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  font-weight: 650;
+  font-stretch: 125%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@utility lede {
+  font-size: clamp(1.06rem, 1.35vw, 1.28rem);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+@utility wide {
+  font-stretch: 125%;
+}
+
+@utility container-x {
   margin-inline: auto;
-  max-width: 72rem;
-  padding-inline: 1.25rem;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 }
 
 @utility hairline {
-  border-color: var(--border);
+  border-color: var(--line);
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 80%);
+/* Soft card used on paper sections */
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.bg-radial-glow {
-  background-image: radial-gradient(
-    ellipse 60% 50% at 50% 0%,
-    color-mix(in oklab, var(--accent) 35%, transparent) 0%,
-    transparent 70%
-  );
-}
-
-.shadow-soft {
-  box-shadow:
-    0 1px 0 0 color-mix(in oklab, white 6%, transparent) inset,
-    0 10px 30px -12px rgba(0, 0, 0, 0.5);
-}
-
-.shadow-glow {
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
-    0 12px 40px -10px color-mix(in oklab, var(--accent) 50%, transparent);
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.6s ease-out both;
 }

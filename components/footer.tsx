@@ -1,56 +1,30 @@
-import Link from "next/link";
-import { ArrowUpRight, CalendarClock, MapPin } from "lucide-react";
-import { Container } from "@/components/container";
-import { Logo } from "@/components/logo";
-import { site } from "@/lib/site";
+"use client";
 
-export function Footer() {
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Logo } from "@/components/logo";
+import { NAV } from "@/components/navbar";
+import type { SiteInfo } from "@/lib/content/types";
+
+export function Footer({ site }: { site: SiteInfo }) {
+  const pathname = usePathname();
+  if (pathname.startsWith("/configuration")) return null;
+
   return (
-    <footer className="mt-24 border-t border-[var(--border)] bg-[var(--bg)] py-12 sm:py-16">
-      <Container>
-        <div className="grid gap-10 sm:gap-12 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <footer data-tone="dark" className="relative overflow-hidden border-t border-[var(--line)]">
+      <div className="container-x py-16 sm:py-20">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div className="max-w-sm">
             <Logo />
-            <p className="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">
-              {site.description}
-            </p>
-            <div className="mt-6 space-y-3 text-sm text-[var(--fg-muted)]">
-              <a
-                href="/contact"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-[var(--fg)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
-              >
-                <span className="font-medium">Contact us</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </a>
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2">
-                  <MapPin className="h-4 w-4" aria-hidden />
-                  <span>{site.location}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4" aria-hidden />
-                  <span>{site.hours.short}</span>
-                </div>
-              </div>
-            </div>
+            <p className="mt-5 text-[15px] leading-relaxed text-[var(--fg-muted)]">{site.metaDescription}</p>
           </div>
 
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-              Sitemap
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {site.nav.map((item) => (
+            <h2 className="text-[15px] font-semibold text-[var(--fg)]">Explore the site</h2>
+            <ul className="mt-5 space-y-3 text-[15px]">
+              {[{ href: "/", label: "Home" }, ...NAV, { href: "/contact", label: "Contact" }].map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-[var(--fg-muted)] transition hover:text-[var(--fg)]"
-                  >
+                  <Link href={item.href} className="text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]">
                     {item.label}
                   </Link>
                 </li>
@@ -59,27 +33,44 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-              What we do
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[var(--fg-muted)]">
-              <li>Custom Next.js websites</li>
-              <li>Mobile-first responsive design</li>
-              <li>Monthly maintenance & hosting</li>
-              <li>SEO + Core Web Vitals</li>
+            <h2 className="text-[15px] font-semibold text-[var(--fg)]">Get in touch with us</h2>
+            <ul className="mt-5 space-y-3 text-[15px] text-[var(--fg-muted)]">
+              <li>
+                <a href={`mailto:${site.email}`} className="transition-colors hover:text-[var(--fg)]">
+                  {site.email}
+                </a>
+              </li>
+              <li>{site.location}</li>
+              <li>{site.hoursShort}</li>
             </ul>
           </div>
         </div>
+      </div>
 
-        <div className="mt-12 flex flex-col-reverse items-start justify-between gap-4 border-t border-[var(--border)] pt-6 sm:flex-row sm:items-center">
-          <p className="text-xs text-[var(--fg-subtle)]">
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
-          </p>
-          <p className="text-xs text-[var(--fg-subtle)]">
-            Hand-built in {site.location}.
+      {/* Oversized wordmark that sits on the bottom edge. */}
+      <div aria-hidden className="pointer-events-none select-none overflow-hidden">
+        <div className="container-x">
+          <p className="translate-y-[18%] text-center text-[22vw] font-[900] leading-[0.8] tracking-[-0.06em] text-[var(--fg)]/[0.04] [font-stretch:125%] md:text-[19vw]">
+            ZAG
           </p>
         </div>
-      </Container>
+      </div>
+
+      <div className="border-t border-[var(--line)]">
+        <div className="container-x flex flex-col gap-2 py-6 text-[13px] text-[var(--fg-subtle)] sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
+          </p>
+          <nav aria-label="Legal" className="flex gap-6">
+            <Link href="/privacy" className="transition-colors hover:text-[var(--fg)]">
+              Privacy policy
+            </Link>
+            <Link href="/terms" className="transition-colors hover:text-[var(--fg)]">
+              Terms of service
+            </Link>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

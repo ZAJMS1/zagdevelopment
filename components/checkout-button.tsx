@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -38,8 +37,8 @@ export function CheckoutButton({
       >
         {pending ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            Opening secure checkout…
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-navy)]/30 border-t-[var(--color-navy)]" aria-hidden />
+            Opening secure checkout
           </>
         ) : (
           children

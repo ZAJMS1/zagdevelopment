@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import type { PricingContent } from "@/lib/content/types";
 
 export const runtime = "nodejs";
 
@@ -11,16 +12,17 @@ const ICON_URL = "https://zagdevelopment.vercel.app/icon.png";
 
 // Makes the hosted Stripe page match the site's dark theme.
 const branding: Stripe.Checkout.SessionCreateParams.BrandingSettings = {
-  display_name: site.name,
-  background_color: "#15181d",
-  button_color: "#2c5489",
+  display_name: "ZAG Development",
+  background_color: "#e8e9eb",
+  button_color: "#0b2a47",
   border_style: "pill",
   font_family: "inter",
   icon: { type: "url", url: ICON_URL },
 };
 
-// The plan comes from a form field; amounts are fixed here, never taken from the request.
-const plans = {
+// The plan comes from a form field. Amounts come from the saved site content
+// (the same values the pricing page shows), never from the request.
+const buildPlans = (pricing: PricingContent) => ({
   deposit: {
     returnPath: "/pricing",
     params: {
@@ -30,10 +32,10 @@ const plans = {
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: site.pricing.deposit * 100,
+            unit_amount: pricing.deposit * 100,
             product_data: {
               name: "Website setup deposit (50%)",
-              description: `50% upfront deposit on the $${site.pricing.setup} ${site.name} website setup. The remaining balance is due at launch.`,
+              description: `Upfront deposit on the $${pricing.setup} ZAG Development website setup. The remaining balance is due at launch.`,
             },
           },
         },
@@ -53,7 +55,7 @@ const plans = {
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: site.pricing.monthly * 100,
+            unit_amount: pricing.monthly * 100,
             recurring: { interval: "month" },
             product_data: {
               name: "Monthly website maintenance",
@@ -65,12 +67,12 @@ const plans = {
       submit_type: "subscribe",
     },
   },
-} satisfies Record<string, { returnPath: string; params: Stripe.Checkout.SessionCreateParams }>;
+}) satisfies Record<string, { returnPath: string; params: Stripe.Checkout.SessionCreateParams }>;
 
-type Plan = keyof typeof plans;
+type Plan = keyof ReturnType<typeof buildPlans>;
 
 function isPlan(value: unknown): value is Plan {
-  return typeof value === "string" && Object.hasOwn(plans, value);
+  return value === "deposit" || value === "monthly";
 }
 
 // Called by plain HTML forms, so every outcome is a redirect.
@@ -83,6 +85,7 @@ export async function POST(req: NextRequest) {
   } catch {
     // No form body - fall through to the default plan.
   }
+  const plans = buildPlans((await getContent()).pricing);
   const plan = isPlan(planField) ? plans[planField] : plans.deposit;
   const errorUrl = `${origin}${plan.returnPath}?checkout=error#checkout`;
 

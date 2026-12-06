@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Section } from "@/components/section";
+import { PageHero } from "@/components/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { getStripe } from "@/lib/stripe";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Payment received",
@@ -26,31 +25,28 @@ export default async function CheckoutSuccessPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { session_id } = await searchParams;
+  const { site, pricing } = await getContent();
   const session = await getCompletedSession(
     typeof session_id === "string" ? session_id : undefined,
   );
 
   if (!session) {
     return (
-      <Section
-        className="pt-16 sm:pt-20"
-        eyebrow="Checkout"
-        title="We couldn't find that payment."
-      >
-        <p className="-mt-4 max-w-2xl text-pretty text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
+      <PageHero title="We couldn't find that payment.">
+        <p className="lede mt-8 max-w-[56ch]">
           If you were charged, you&apos;ll get a receipt from Stripe by email and
           we&apos;ll be in touch. Otherwise, email us at{" "}
-          <a className="text-[var(--fg)] underline" href={`mailto:${site.contactEmail}`}>
-            {site.contactEmail}
+          <a className="text-[var(--fg)] underline underline-offset-4" href={`mailto:${site.email}`}>
+            {site.email}
           </a>{" "}
           and we&apos;ll sort it out.
         </p>
-        <div className="mt-8">
-          <ButtonLink href="/pricing" variant="secondary">
+        <div className="mt-10">
+          <ButtonLink href="/pricing" variant="light">
             Back to pricing
           </ButtonLink>
         </div>
-      </Section>
+      </PageHero>
     );
   }
 
@@ -63,53 +59,47 @@ export default async function CheckoutSuccessPage({
 
   if (session.mode === "subscription") {
     return (
-      <Section className="pt-16 sm:pt-20" eyebrow="Monthly plan" title="You're all set.">
-        <div className="-mt-4 max-w-2xl space-y-4 text-pretty text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
-          <p className="flex items-start gap-2.5 text-[var(--fg)]">
-            <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[var(--accent-strong)]" aria-hidden />
-            Your {amount}/mo maintenance plan is active.
-          </p>
+      <PageHero title="Your monthly plan is active and you're all set.">
+        <div className="lede mt-8 max-w-[56ch] space-y-4">
+          <p className="text-[var(--fg)]">Your {amount} a month maintenance plan is active.</p>
           <p>
             Your card will be charged automatically each month, starting
             today. Need to update your card or cancel? Just email{" "}
-            <a className="text-[var(--fg)] underline" href={`mailto:${site.contactEmail}`}>
-              {site.contactEmail}
+            <a className="text-[var(--fg)] underline underline-offset-4" href={`mailto:${site.email}`}>
+              {site.email}
             </a>
             .
           </p>
         </div>
-        <div className="mt-8">
+        <div className="mt-10">
           <ButtonLink href="/">
             Back to home
-            <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </div>
-      </Section>
+      </PageHero>
     );
   }
 
   return (
-    <Section className="pt-16 sm:pt-20" eyebrow="Deposit received" title="You're on the schedule.">
-      <div className="-mt-4 max-w-2xl space-y-4 text-pretty text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
-        <p className="flex items-start gap-2.5 text-[var(--fg)]">
-          <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[var(--accent-strong)]" aria-hidden />
+    <PageHero title="Your deposit is in and your project is on our schedule.">
+      <div className="lede mt-8 max-w-[56ch] space-y-4">
+        <p className="text-[var(--fg)]">
           {paid
             ? <>Your {amount} deposit went through.</>
             : <>Your {amount} deposit is processing. Bank payments can take a few business days to clear.</>}
         </p>
         <p>
           {email && paid ? <>Stripe will email your receipt to {email}. </> : null}
-          We&apos;ll reach out within one business day ({site.hours.short}) to
+          We&apos;ll reach out within one business day ({site.hoursShort}) to
           set up your kickoff call. The remaining balance is due at launch,
-          and the ${site.pricing.monthly}/mo retainer starts the month after.
+          and the ${pricing.monthly} monthly plan starts the month after.
         </p>
       </div>
-      <div className="mt-8">
+      <div className="mt-10">
         <ButtonLink href="/process">
           See what happens next
-          <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
-    </Section>
+    </PageHero>
   );
 }

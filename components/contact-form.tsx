@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { Input, Textarea, Label } from "@/components/ui/input";
+import { AnimatePresence, motion } from "motion/react";
+import { Input, Textarea, Label, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 type Status =
@@ -56,24 +57,28 @@ export function ContactForm() {
 
   if (status.kind === "success") {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)]/15 text-[var(--accent-strong)]">
-          <CheckCircle2 className="h-6 w-6" />
-        </div>
-        <h3 className="mt-5 text-xl font-semibold text-[var(--fg)]">
-          Got it - message received.
-        </h3>
-        <p className="mt-2 text-[var(--fg-muted)]">
-          We'll be in touch within one business day. Usually faster.
-        </p>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="card flex min-h-[420px] flex-col items-center justify-center p-10 text-center"
+      >
+        <svg viewBox="0 0 52 52" className="h-14 w-14" aria-hidden>
+          <motion.circle cx="26" cy="26" r="24" fill="none" stroke="var(--brand)" strokeWidth="2.5"
+            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, ease: "easeOut" }} />
+          <motion.path d="M15 27l7 7 15-16" fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }} />
+        </svg>
+        <h3 className="display-md mt-7">Thanks, we got your message.</h3>
+        <p className="mt-3 max-w-[38ch] text-[var(--fg-muted)]">We&apos;ll reply within one business day, usually sooner.</p>
         <button
           type="button"
           onClick={() => setStatus({ kind: "idle" })}
-          className="mt-6 text-sm font-medium text-[var(--accent-strong)] hover:underline"
+          className="mt-8 text-[15px] font-semibold text-[var(--brand)] hover:underline"
         >
           Send another message
         </button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -81,7 +86,7 @@ export function ContactForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+      className="card space-y-5 p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.5)] sm:p-9"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -125,18 +130,13 @@ export function ContactForm() {
 
       <div>
         <Label htmlFor="budget">Rough budget (optional)</Label>
-        <select
-          id="budget"
-          name="budget"
-          defaultValue=""
-          className="block w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[15px] text-[var(--fg)] transition focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40"
-        >
+        <Select id="budget" name="budget" defaultValue="">
           <option value="">Not sure yet</option>
-          <option value="< $750">Under $750 - let's talk</option>
+          <option value="< $750">Under $750, let&apos;s talk</option>
           <option value="$750 standard">$750 standard package</option>
-          <option value="$1,000–$2,500">$1,000 – $2,500 (custom build)</option>
+          <option value="$1,000–$2,500">$1,000 to $2,500 (custom build)</option>
           <option value="$2,500+">$2,500+ (full custom)</option>
-        </select>
+        </Select>
       </div>
 
       <div>
@@ -153,24 +153,35 @@ export function ContactForm() {
       {/* Honeypot - hidden from real users */}
       <div className="hidden" aria-hidden="true">
         <label>
-          Don't fill this out if you're human:
+          Leave this field empty:
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
-      {status.kind === "error" && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-200"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{status.message}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {status.kind === "error" && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <p className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-copper)]/12 p-4 text-[14.5px] text-[var(--fg)]">
+              <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-ink)]" />
+              {status.message}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <p className="text-xs text-[var(--fg-subtle)]">
-          We reply within one business day. No spam, ever.
+        <p className="text-[13px] text-[var(--fg-subtle)]">
+          We reply within one business day and{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--fg)]">
+            never share your details
+          </Link>
+          .
         </p>
         <Button
           type="submit"
@@ -180,13 +191,12 @@ export function ContactForm() {
         >
           {status.kind === "loading" ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending…
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-navy)]/30 border-t-[var(--color-navy)]" aria-hidden />
+              Sending
             </>
           ) : (
             <>
               Send message
-              <Send className="h-4 w-4" />
             </>
           )}
         </Button>

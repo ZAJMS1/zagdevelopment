@@ -3,128 +3,164 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/container";
 import { cn } from "@/lib/cn";
-import { site } from "@/lib/site";
 
-export function Navbar() {
+export const NAV = [
+  { href: "/portfolio", label: "Work" },
+  { href: "/services", label: "Services" },
+  { href: "/process", label: "Process" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/about", label: "About" },
+];
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+export function Navbar({ availability }: { availability: string }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu after navigating.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
     return () => {
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, [open]);
 
+  if (pathname.startsWith("/configuration")) return null;
+
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full transition-all duration-300",
-        scrolled
-          ? "border-b border-[var(--border)] backdrop-blur-xl supports-[backdrop-filter]:bg-[color:color-mix(in_oklab,var(--bg)_70%,transparent)]"
-          : "border-b border-transparent bg-transparent",
-      )}
-    >
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <Logo />
+    <>
+      <header data-tone="dark" className="pointer-events-none fixed inset-x-0 top-0 z-50 !bg-transparent ![background-image:none]">
+        <div className="container-x pt-3 sm:pt-4">
+          <div
+            className={cn(
+              "pointer-events-auto flex h-[60px] items-center justify-between gap-4 rounded-full pl-5 pr-2 transition-[background-color,box-shadow,border-color] duration-500",
+              "border backdrop-blur-xl backdrop-saturate-150",
+              scrolled || open
+                ? "border-white/[0.08] bg-[rgb(11_42_71/0.9)] shadow-[0_10px_40px_-12px_rgb(0_0_0/0.6)]"
+                : "border-transparent bg-[rgb(11_42_71/0.9)]",
+            )}
+          >
+            <Logo />
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {site.nav.slice(0, -1).map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative rounded-full px-3.5 py-2 text-sm font-medium transition",
-                  active
-                    ? "text-[var(--fg)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
-                )}
+            <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+              {NAV.map((item) => {
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "relative rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-300",
+                      active ? "text-[var(--fg)]" : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-10 rounded-full bg-white/[0.09]"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              {availability && (
+                <span className="hidden pr-2 text-[12.5px] text-[var(--fg-muted)] xl:inline">
+                  {availability}
+                </span>
+              )}
+              <ButtonLink href="/contact" size="sm" className="hidden sm:inline-flex">
+                Start a project
+              </ButtonLink>
+              <button
+                type="button"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                className="relative flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg)] lg:hidden"
               >
-                {item.label}
-                {active && (
-                  <span className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[var(--surface)]" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <ButtonLink
-            href="/contact"
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            Start a project
-            <ArrowUpRight className="h-4 w-4" />
-          </ButtonLink>
-          <button
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)] lg:hidden"
-          >
-            {open ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
-          </button>
-        </div>
-      </Container>
-
-      <div
-        className={cn(
-          "lg:hidden",
-          "overflow-hidden transition-[max-height,opacity] duration-300",
-          open ? "max-h-[420px] opacity-100" : "max-h-0 opacity-0",
-        )}
-      >
-        <Container className="pb-6 pt-2">
-          <nav className="flex flex-col gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2">
-            {site.nav.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
+                <span
                   className={cn(
-                    "rounded-xl px-4 py-3 text-[15px] font-medium transition",
-                    active
-                      ? "bg-[var(--surface-2)] text-[var(--fg)]"
-                      : "text-[var(--fg-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)]",
+                    "absolute h-[1.5px] w-[18px] rounded bg-current transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                    open ? "rotate-45" : "-translate-y-[4px]",
                   )}
+                />
+                <span
+                  className={cn(
+                    "absolute h-[1.5px] w-[18px] rounded bg-current transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                    open ? "-rotate-45" : "translate-y-[4px]",
+                  )}
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            data-tone="dark"
+            className="fixed inset-0 z-40 flex flex-col justify-between px-6 pb-10 pt-28 lg:hidden"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.7, ease: EASE }}
+          >
+            <nav aria-label="Mobile" className="flex flex-col">
+              {[{ href: "/", label: "Home" }, ...NAV, { href: "/contact", label: "Contact" }].map((item, i) => (
+                <motion.div
+                  key={item.href}
+                  initial={{ y: 40, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.8, ease: EASE, delay: 0.12 + i * 0.05 }}
                 >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </Container>
-      </div>
-    </header>
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "block border-b border-[var(--line)] py-4 text-[2rem] font-[760] tracking-[-0.03em] [font-stretch:112%]",
+                      pathname === item.href ? "text-[var(--brand)]" : "text-[var(--fg)]",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-sm text-[var(--fg-muted)]"
+            >
+              {availability}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

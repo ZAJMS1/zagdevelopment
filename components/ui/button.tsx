@@ -4,29 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]",
+  "group/btn relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.005em] transition-[transform,background-color,color,border-color,text-decoration-color] duration-300 ease-[var(--ease-apple)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary:
-          "bg-[var(--accent)] text-white shadow-soft hover:bg-[var(--accent-strong)] hover:shadow-glow",
+          "bg-[var(--color-copper)] text-[var(--color-navy)] hover:bg-[#f47a38]",
         secondary:
-          "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--fg-subtle)] hover:bg-[var(--surface-2)]",
+          "border border-[var(--line)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--fg-subtle)]",
         ghost:
-          "text-[var(--fg-muted)] hover:bg-[var(--surface)] hover:text-[var(--fg)]",
-        outline:
-          "border border-[var(--border)] bg-transparent text-[var(--fg)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)]",
+          "text-[var(--fg)] underline decoration-[var(--line)] decoration-2 underline-offset-[7px] hover:decoration-[var(--fg)]",
+        light: "bg-[var(--color-paper)] text-[var(--color-navy)] hover:bg-[var(--color-paper-2)]",
       },
       size: {
-        sm: "h-9 px-4",
-        md: "h-11 px-6",
-        lg: "h-12 px-7 text-[15px]",
+        sm: "h-11 px-5 text-[14px]",
+        md: "h-12 px-6 text-[15px]",
+        lg: "h-14 px-7 text-[16px]",
       },
     },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
@@ -39,47 +35,27 @@ interface ButtonLinkProps extends Variants {
   external?: boolean;
 }
 
-export function ButtonLink({
-  href,
-  className,
-  children,
-  external,
-  variant,
-  size,
-}: ButtonLinkProps) {
-  if (external) {
+export function ButtonLink({ href, className, children, external, variant, size }: ButtonLinkProps) {
+  const classes = cn(buttonStyles({ variant, size }), className);
+  if (external || /^https?:/.test(href)) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer noopener"
-        className={cn(buttonStyles({ variant, size }), className)}
-      >
+      <a href={href} target="_blank" rel="noreferrer noopener" className={classes}>
         {children}
       </a>
     );
   }
   return (
-    <Link
-      href={href}
-      className={cn(buttonStyles({ variant, size }), className)}
-    >
+    <Link href={href} className={classes}>
       {children}
     </Link>
   );
 }
 
-interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    Variants {}
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Variants {}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => (
-    <button
-      ref={ref}
-      className={cn(buttonStyles({ variant, size }), className)}
-      {...props}
-    />
+    <button ref={ref} className={cn(buttonStyles({ variant, size }), className)} {...props} />
   ),
 );
 Button.displayName = "Button";
