@@ -83,10 +83,10 @@ export async function PUT(request: Request) {
 
   try {
     await writeOverrides(diffContent(content), commitMessage(before.content, content));
-  } catch (error) {
-    console.error("Failed to save site content:", error);
+  } catch {
+    console.error("Failed to save site content.");
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Could not save. Please try again." },
+      { error: "Could not save. Refresh the editor and try again." },
       { status: 500 },
     );
   }

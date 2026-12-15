@@ -113,15 +113,11 @@ export function renderPaymentEmail(payload: {
   heading: string;
   name?: string;
   email?: string;
-  phone?: string;
   amount: string;
-  sessionId: string;
 }) {
   const rows: Array<[string, string]> = [["Amount", payload.amount]];
   if (payload.name) rows.push(["Name", payload.name]);
   if (payload.email) rows.push(["Email", payload.email]);
-  if (payload.phone) rows.push(["Phone", payload.phone]);
-  rows.push(["Checkout session", payload.sessionId]);
 
   const rowHtml = rows
     .map(

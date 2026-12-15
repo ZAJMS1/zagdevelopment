@@ -95,15 +95,14 @@ export async function loadLiveContent(): Promise<{ content: SiteContent; status:
       content: sanitizeContent(mergeContent(overrides)),
       status: { mode: "github", writable: true, error: null, publishesViaDeploy: true },
     };
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "Could not reach GitHub.";
-    console.error("Failed to read live site content:", error);
+  } catch {
+    console.error("Failed to read live site content.");
     return {
       content: await loadContent(),
       status: {
         mode: "github",
         writable: false,
-        error: `${reason} Saving is turned off until this is fixed.`,
+        error: "Could not load the latest site content. Saving is turned off until this is fixed.",
         publishesViaDeploy: true,
       },
     };

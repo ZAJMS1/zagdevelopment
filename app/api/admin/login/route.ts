@@ -35,12 +35,12 @@ function lockedOut(retryAfter: number) {
 
 export async function POST(request: Request) {
   const setupError = configurationError();
-  const store = kv();
-  if (setupError || !store) {
-    console.error("Editor login refused:", setupError);
+  if (setupError) {
     return NextResponse.json({ error: setupError }, { status: 503 });
   }
 
+  const store = kv();
+  if (!store) return NextResponse.json({ error: "Sign-in unavailable." }, { status: 503 });
   const attemptsKey = `admin:login:${opaqueKey(clientIp(request))}`;
   let attempt: number;
   try {
@@ -48,8 +48,8 @@ export async function POST(request: Request) {
     if (attempt > MAX_ATTEMPTS) {
       return lockedOut((await store.ttl(attemptsKey)) || LOCKOUT_SECONDS);
     }
-  } catch (error) {
-    console.error("Editor login refused, rate limit store unavailable:", error);
+  } catch {
+    console.error("Editor login refused, rate limit store unavailable.");
     return NextResponse.json(
       { error: "Sign-in is unavailable right now. Try again shortly." },
       { status: 503 }

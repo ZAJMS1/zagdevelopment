@@ -84,6 +84,8 @@ export function ContactForm() {
 
   return (
     <form
+      method="post"
+      action="/api/contact"
       onSubmit={onSubmit}
       noValidate
       className="card space-y-5 p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.5)] sm:p-9"
@@ -177,9 +179,9 @@ export function ContactForm() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <p className="text-[13px] text-[var(--fg-subtle)]">
-          We reply within one business day and{" "}
+          We reply within one business day.{" "}
           <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--fg)]">
-            never share your details
+            How we handle your details
           </Link>
           .
         </p>

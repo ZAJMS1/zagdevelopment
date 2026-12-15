@@ -21,8 +21,7 @@ surface is the site editor at `/configuration`. It uses the same design as the
   at once.
 - **Every admin route** (`/api/admin/content` and `/api/admin/upload`) returns
   `401` without a valid session.
-- **Fails closed.** On Vercel, the editor refuses every sign-in and shows the
-  reason if Upstash Redis or the password hash is missing. Saving is refused
+- **Fails closed.** On Vercel, the editor refuses every sign-in if Upstash Redis or the password hash is missing. Saving is refused
   without the GitHub publishing settings.
 - `/configuration` is `noindex`, `no-store`, and can't be framed by any site.
 
@@ -44,12 +43,28 @@ surface is the site editor at `/configuration`. It uses the same design as the
   only JPG, PNG, WEBP, AVIF and GIF are accepted. SVG is refused because it can
   carry script.
 
+## Contact and checkout privacy
+
+- Contact and checkout each allow five requests per minute per client. The
+  counter key is an HMAC of the form name and IP. Redis sets the initial
+  expiry in the same operation as the increment. Without shared storage,
+  the public forms use expiring in-memory counters on each server instance.
+- Messages go to the team mailbox. The app does not keep a message database.
+  Contact subjects omit names and business details. Checkout does not request
+  a phone number. Payment notices omit the checkout session ID.
+- Error logs use fixed messages for payment, mail, editor and storage failures.
+  Retention of hosting logs, payment records and email is managed separately
+  by each provider. Review those settings when changing providers.
+- Uploads use generated filenames. Treat image contents and metadata as public.
+
 ## HTTP headers (`next.config.ts`)
 
 `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`,
 `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`, HSTS and
 `Cross-Origin-Opener-Policy` are set site-wide. `/configuration` overrides them
-with `DENY`, `frame-ancestors 'none'` and `no-store`. `X-Powered-By` is off.
+with `DENY`, `frame-ancestors 'none'` and same-origin form submissions. The
+editor, its API, contact and checkout endpoints, and the checkout result
+page request no caching and suppress referrers. `X-Powered-By` is off.
 
 ## Environment variables
 

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/admin/auth";
 import { commitRepoFile, githubConfig } from "@/lib/content/github";
@@ -23,16 +24,6 @@ function sniff(bytes: Buffer): string | null {
     return "avif";
   }
   return null;
-}
-
-function safeName(original: string, extension: string): string {
-  const base = original
-    .replace(/\.[^.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-  return `${base || "image"}-${Date.now()}.${extension}`;
 }
 
 export async function POST(request: Request) {
@@ -66,7 +57,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const filename = safeName(file.name || "image", extension);
+  // Original filenames may contain private names or client details.
+  const filename = `${randomUUID()}.${extension}`;
 
   try {
     // Committing is a publish: it writes to the deploy branch and triggers a
@@ -98,10 +90,10 @@ export async function POST(request: Request) {
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, filename), bytes);
     return NextResponse.json({ url: `/api/uploads/${filename}` });
-  } catch (error) {
-    console.error("Image upload failed:", error);
+  } catch {
+    console.error("Image upload failed.");
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Upload failed. Please try again." },
+      { error: "Upload failed. Please try again." },
       { status: 500 },
     );
   }

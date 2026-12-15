@@ -1,19 +1,26 @@
-type Bucket = { count: number; windowStart: number };
-const buckets = new Map<string, Bucket>();
+import "server-only";
 
-const WINDOW_MS = 60_000;
+import { clientIp, kv, localCounters, opaqueKey, type Kv } from "@/lib/kv";
+
+const WINDOW_SECONDS = 60;
 const MAX_PER_WINDOW = 5;
 
-export function checkRateLimit(key: string): { ok: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || now - bucket.windowStart > WINDOW_MS) {
-    buckets.set(key, { count: 1, windowStart: now });
-    return { ok: true };
+async function count(store: Kv, key: string) {
+  const attempts = await store.incr(key, WINDOW_SECONDS);
+  if (attempts <= MAX_PER_WINDOW) return { ok: true } as const;
+  return { ok: false, retryAfter: (await store.ttl(key)) || WINDOW_SECONDS } as const;
+}
+
+/** The public forms keep a per-instance limit if shared storage is unavailable.
+ * The editor deliberately has no such fallback on Vercel. */
+export async function checkRateLimit(request: Request, scope: "contact" | "checkout") {
+  const identifier = opaqueKey(`${scope}:${clientIp(request)}`);
+  const key = `limit:${scope}:${identifier}`;
+  try {
+    const store = kv();
+    if (store) return await count(store, key);
+  } catch {
+    console.error("Shared form counter unavailable. Using the local limit.");
   }
-  if (bucket.count >= MAX_PER_WINDOW) {
-    return { ok: false, retryAfter: Math.ceil((WINDOW_MS - (now - bucket.windowStart)) / 1000) };
-  }
-  bucket.count += 1;
-  return { ok: true };
+  return count(localCounters, key);
 }

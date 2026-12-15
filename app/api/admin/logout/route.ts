@@ -9,8 +9,8 @@ export async function POST() {
   try {
     const jar = await cookies();
     await endSession(jar.get(SESSION_COOKIE)?.value);
-  } catch (error) {
-    console.error("Could not end editor session:", error);
+  } catch {
+    console.error("Could not end editor session.");
     return NextResponse.json({ error: "Could not sign out. Try again." }, { status: 503 });
   }
   const response = NextResponse.json({ ok: true });

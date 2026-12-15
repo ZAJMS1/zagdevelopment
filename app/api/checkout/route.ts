@@ -77,6 +77,9 @@ function isPlan(value: unknown): value is Plan {
 
 // Called by plain HTML forms, so every outcome is a redirect.
 export async function POST(req: NextRequest) {
+  if (req.headers.get("sec-fetch-site") === "cross-site") {
+    return new NextResponse("Start checkout on our website.", { status: 403 });
+  }
   const origin = req.nextUrl.origin;
 
   let planField: FormDataEntryValue | null = null;
@@ -89,12 +92,7 @@ export async function POST(req: NextRequest) {
   const plan = isPlan(planField) ? plans[planField] : plans.deposit;
   const errorUrl = `${origin}${plan.returnPath}?checkout=error#checkout`;
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
-
-  const rl = checkRateLimit(`checkout:${ip}`);
+  const rl = await checkRateLimit(req, "checkout");
   if (!rl.ok) {
     return NextResponse.redirect(errorUrl, 303);
   }
@@ -103,7 +101,6 @@ export async function POST(req: NextRequest) {
     const session = await getStripe().checkout.sessions.create({
       ...plan.params,
       billing_address_collection: "auto",
-      phone_number_collection: { enabled: true },
       branding_settings: branding,
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${plan.returnPath}?checkout=canceled#checkout`,
@@ -111,8 +108,8 @@ export async function POST(req: NextRequest) {
 
     if (!session.url) throw new Error("Stripe did not return a checkout URL.");
     return NextResponse.redirect(session.url, 303);
-  } catch (err) {
-    console.error("Stripe checkout failed:", err);
+  } catch {
+    console.error("Stripe checkout failed.");
     return NextResponse.redirect(errorUrl, 303);
   }
 }

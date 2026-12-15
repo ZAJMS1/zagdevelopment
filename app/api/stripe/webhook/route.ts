@@ -23,8 +23,8 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
   try {
     event = getStripe().webhooks.constructEvent(body, signature, secret);
-  } catch (err) {
-    console.error("Stripe webhook signature check failed:", err);
+  } catch {
+    console.error("Stripe webhook signature check failed.");
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
   }
 
@@ -64,21 +64,19 @@ async function notifyPayment(session: Stripe.Checkout.Session) {
       heading,
       name: details?.name ?? undefined,
       email: details?.email ?? undefined,
-      phone: details?.phone ?? undefined,
       amount: amountLabel,
-      sessionId: session.id,
     });
 
     await getTransporter().sendMail({
       from: `ZAG Development <${mailConfig.from}>`,
       to: mailConfig.to,
       replyTo: details?.email ?? undefined,
-      subject: `${heading}: ${amountLabel}${details?.name ? ` from ${details.name}` : ""}`,
+      subject: `${heading}: ${amountLabel}`,
       html,
       text,
     });
-  } catch (err) {
+  } catch {
     // The payment itself succeeded; don't make Stripe retry over an email failure.
-    console.error("Payment notification email failed:", err);
+    console.error("Payment notification email failed.");
   }
 }

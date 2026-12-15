@@ -31,21 +31,15 @@ function passcodeHash(): string {
   return hash;
 }
 
-/**
- * Why the editor cannot be unlocked at all, or null when it is set up. Lets
- * the sign-in screen say what is wrong instead of rejecting every passcode as
- * if it were typed wrong.
- */
+/** Keep deployment details out of unauthenticated responses. */
 export function configurationError(): string | null {
+  const unavailable = "Editor sign-in is unavailable. Please contact the site administrator.";
   try {
     passcodeHash();
-  } catch (error) {
-    return error instanceof Error ? error.message : "The editor is not configured.";
+    return kv() ? null : unavailable;
+  } catch {
+    return unavailable;
   }
-  if (!kv()) {
-    return "Upstash Redis is not connected to this deployment, so the editor is locked.";
-  }
-  return null;
 }
 
 export async function checkPasscode(input: unknown): Promise<boolean> {
@@ -80,8 +74,8 @@ async function sessionIsValid(token: string | undefined): Promise<boolean> {
   if (!store) return false;
   try {
     return (await store.get(sessionKey(token))) !== null;
-  } catch (error) {
-    console.error("Could not read editor session:", error);
+  } catch {
+    console.error("Could not read editor session.");
     return false;
   }
 }

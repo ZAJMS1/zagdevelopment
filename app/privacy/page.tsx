@@ -13,6 +13,7 @@ export default async function PrivacyPage() {
 
   return (
     <LegalPage
+      updated="December 14, 2026"
       title="How we handle the information you share with us."
       intro="This policy covers zagdevelopment.com. We collect as little as we can, we don't track you, and we never sell what you tell us."
     >
@@ -26,8 +27,8 @@ export default async function PrivacyPage() {
 
       <LegalSection title="What we collect when you contact us">
         <p>
-          The contact form asks for your name and email address, and lets you add your business name,
-          phone number, a rough budget, and a message. When you send it, those details are emailed to
+          The contact form asks for your name, email address, and a message. You can also add your
+          business name, phone number, and a rough budget. When you send it, those details are emailed to
           our team inbox so we can reply. The website itself does not save them in a database.
         </p>
         <p>
@@ -60,9 +61,10 @@ export default async function PrivacyPage() {
           secure.
         </p>
         <p>
-          To stop spam, the contact form remembers your IP address for about one minute to limit how
-          many messages can be sent in a row. Sign-ins to our team&apos;s site editor are counted by IP
-          address for 15 minutes to block password guessing.
+          To limit spam, we use your IP address to create a coded identifier. Our counters store
+          that identifier instead of the address itself. Contact and checkout counters expire after
+          one minute. Editor sign-in attempts count toward a 15-minute limit. Too many failed attempts
+          start a 15-minute lockout.
         </p>
         <p>
           We don&apos;t use analytics, advertising pixels, or third-party trackers. Our fonts are served
@@ -82,6 +84,7 @@ export default async function PrivacyPage() {
         <ul>
           <li>Vercel, which hosts the website.</li>
           <li>Stripe, which processes payments.</li>
+          <li>Upstash, which stores temporary request counters and team sign-in records.</li>
           <li>Our email provider, which delivers contact form messages and our replies.</li>
         </ul>
         <p>We may also share information if the law requires it.</p>

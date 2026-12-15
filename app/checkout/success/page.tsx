@@ -54,7 +54,6 @@ export default async function CheckoutSuccessPage({
     style: "currency",
     currency: (session.currency ?? "usd").toUpperCase(),
   });
-  const email = session.customer_details?.email;
   const paid = session.payment_status === "paid";
 
   if (session.mode === "subscription") {
@@ -89,7 +88,7 @@ export default async function CheckoutSuccessPage({
             : <>Your {amount} deposit is processing. Bank payments can take a few business days to clear.</>}
         </p>
         <p>
-          {email && paid ? <>Stripe will email your receipt to {email}. </> : null}
+          {paid && "Stripe will email your receipt. "}
           We&apos;ll reach out within one business day ({site.hoursShort}) to
           set up your kickoff call. The remaining balance is due at launch,
           and the ${pricing.monthly} monthly plan starts the month after.

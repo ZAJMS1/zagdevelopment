@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { Redis } from "@upstash/redis";
 
 /**
@@ -9,9 +9,8 @@ import { Redis } from "@upstash/redis";
  * Serverless functions scale out, so anything kept in module memory is per
  * instance - a session created on one instance would not exist on the next,
  * and a rate limit would only apply to whichever instance a guess landed on.
- * The deployed site uses the same Upstash Redis database as the analytics
- * store. Running locally without Redis falls back to an in-process map, which
- * is never used on Vercel.
+ * The deployed site shares counters via Redis. Public form limits can
+ * also run per instance, but the deployed editor requires Redis.
  */
 export interface Kv {
   get(key: string): Promise<string | null>;
@@ -53,9 +52,14 @@ function redisKv(url: string, token: string): Kv {
       await redis.del(k(key));
     },
     async incr(key, ttlSeconds) {
-      const count = await redis.incr(k(key));
-      if (count === 1) await redis.expire(k(key), ttlSeconds);
-      return count;
+      // Increment and set the initial TTL atomically, including for editor sign-ins.
+      return redis.eval(
+        `local n = redis.call("INCR", KEYS[1])
+         if n == 1 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
+         return n`,
+        [k(key)],
+        [ttlSeconds],
+      );
     },
     async expire(key, ttlSeconds) {
       await redis.expire(k(key), ttlSeconds);
@@ -70,9 +74,12 @@ function redisKv(url: string, token: string): Kv {
 // module-level map would give the login route and the save route different
 // copies.
 const memoryHolder = globalThis as typeof globalThis & {
+  __zagKey?: Buffer;
   __zagKv?: Map<string, { value: string; expiresAt: number }>;
 };
 const memory = (memoryHolder.__zagKv ??= new Map());
+
+const localKey = (memoryHolder.__zagKey ??= randomBytes(32));
 
 function memoryKv(): Kv {
   const live = (key: string) => {
@@ -84,12 +91,18 @@ function memoryKv(): Kv {
     }
     return entry;
   };
+  function save(key: string, value: string, ttlSeconds: number) {
+    memory.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
+    // Also remove idle keys that are never looked up again. live() respects
+    // later replacements and lockout extensions for the same key.
+    setTimeout(() => live(key), ttlSeconds * 1000 + 1).unref();
+  }
   return {
     async get(key) {
       return live(key)?.value ?? null;
     },
     async set(key, value, ttlSeconds) {
-      memory.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
+      save(key, value, ttlSeconds);
     },
     async del(key) {
       memory.delete(key);
@@ -97,7 +110,7 @@ function memoryKv(): Kv {
     async incr(key, ttlSeconds) {
       const entry = live(key);
       if (!entry) {
-        memory.set(key, { value: "1", expiresAt: Date.now() + ttlSeconds * 1000 });
+        save(key, "1", ttlSeconds);
         return 1;
       }
       entry.value = String(Number(entry.value) + 1);
@@ -105,7 +118,7 @@ function memoryKv(): Kv {
     },
     async expire(key, ttlSeconds) {
       const entry = live(key);
-      if (entry) entry.expiresAt = Date.now() + ttlSeconds * 1000;
+      if (entry) save(key, entry.value, ttlSeconds);
     },
     async ttl(key) {
       const entry = live(key);
@@ -114,11 +127,9 @@ function memoryKv(): Kv {
   };
 }
 
-/**
- * The shared store, or `null` on a Vercel deployment with no Redis configured.
- * Callers decide what that means: the editor refuses to sign anyone in, the
- * analytics collector skips its rate limit.
- */
+export const localCounters = memoryKv();
+
+/** Returns null on a Vercel deployment without shared session storage. */
 export function kv(): Kv | null {
   const url = redisUrl();
   const token = redisToken();
@@ -126,7 +137,7 @@ export function kv(): Kv | null {
   // One `next dev` or `next start` process can share a map; Vercel's many
   // short-lived instances cannot.
   if (process.env.VERCEL === "1") return null;
-  return memoryKv();
+  return localCounters;
 }
 
 /**
@@ -136,7 +147,7 @@ export function kv(): Kv | null {
  * store.
  */
 export function opaqueKey(value: string): string {
-  return createHmac("sha256", redisToken() ?? "zag-local")
+  return createHmac("sha256", redisToken() ?? localKey)
     .update(value)
     .digest("base64url")
     .slice(0, 32);

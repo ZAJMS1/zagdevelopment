@@ -4,13 +4,13 @@ import { PageHero } from "@/components/page-hero";
 export const LEGAL_UPDATED = "December 5, 2026";
 
 /** Shared layout for the privacy policy and terms: a heading, then readable prose. */
-export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function LegalPage({ title, intro, updated = LEGAL_UPDATED, children }: { title: string; intro: string; updated?: string; children: ReactNode }) {
   return (
     <>
       <PageHero title={title} intro={intro} />
       <section data-tone="light" className="py-20 sm:py-28">
         <div className="container-x">
-          <p className="text-[15px] text-[var(--fg-subtle)]">Last updated {LEGAL_UPDATED}</p>
+          <p className="text-[15px] text-[var(--fg-subtle)]">Last updated {updated}</p>
           <div className="mt-10 max-w-[68ch] space-y-14">{children}</div>
         </div>
       </section>
