@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
-import Image from "next/image";
+import { ProjectFrame } from "@/components/project-frame";
 import { ButtonLink } from "@/components/ui/button";
 import { Cta } from "@/components/cta";
 import { getContent } from "@/lib/content";
@@ -9,61 +9,6 @@ export const metadata: Metadata = {
   title: "Our work",
   description: "Websites ZAG Development has designed and built for local businesses, including 9 Lives Tavern and Ichiban Buffet.",
 };
-
-function hostOf(url: string) {
-  try {
-    return new URL(url).host.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
-/** A flat browser window showing the first screen of the site. */
-function BrowserFrame({ src, url, name }: { src: string; url?: string; name: string }) {
-  return (
-    <div className="overflow-hidden rounded-xl sm:rounded-[18px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.45)]">
-      <div className="flex h-8 items-center sm:h-10 justify-center bg-[var(--surface-2)] px-4">
-        {url && (
-          <span className="truncate rounded-full bg-[var(--surface)] px-4 py-1 font-mono text-[12px] text-[var(--fg-muted)]">
-            {hostOf(url)}
-          </span>
-        )}
-      </div>
-      <div className="relative aspect-[16/10] bg-[var(--surface-2)]">
-        {src && (
-          <Image
-            src={src}
-            alt={`The ${name} website on a computer`}
-            fill
-            sizes="(min-width: 1024px) 860px, 100vw"
-            unoptimized={src.startsWith("/api/")}
-            className="project-shot object-cover object-top"
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** A flat phone outline showing the site's first screen on mobile. */
-function PhoneFrame({ src, name }: { src: string; name: string }) {
-  return (
-    <div className="rounded-[17%/8%] bg-[var(--color-navy)] p-[3%] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.6)]">
-      <div className="relative aspect-[9/19.5] overflow-hidden rounded-[15%/7%] bg-[var(--surface-2)]">
-        {src && (
-          <Image
-            src={src}
-            alt={`The ${name} website on a phone`}
-            fill
-            sizes="260px"
-            unoptimized={src.startsWith("/api/")}
-            className="project-shot object-cover object-top"
-          />
-        )}
-      </div>
-    </div>
-  );
-}
 
 export default async function PortfolioPage() {
   const { work } = await getContent();
@@ -103,11 +48,17 @@ export default async function PortfolioPage() {
               )}
             </div>
 
-            <div className="relative mt-10 grid items-end gap-8 max-md:pb-8 max-md:pr-[12%] md:grid-cols-[minmax(0,1fr)_23%] lg:gap-12">
-              <BrowserFrame src={project.desktopImage} url={project.url} name={project.name} />
-              <div className="max-md:absolute max-md:bottom-0 max-md:right-0 max-md:w-[24%]">
-                <PhoneFrame src={project.mobileImage} name={project.name} />
-              </div>
+            <div className="mt-10 flex items-end justify-center gap-[4%]">
+              {project.desktopImage && (
+                <div className="min-w-0 flex-1">
+                  <ProjectFrame project={project} sizes="(min-width: 1024px) 860px, 75vw" />
+                </div>
+              )}
+              {project.mobileImage && (
+                <div className={project.desktopImage ? "w-[23%]" : "w-64"}>
+                  <ProjectFrame project={project} phone sizes="260px" />
+                </div>
+              )}
             </div>
 
             <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-[1.35fr_1fr] lg:gap-20">

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Mona_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { getContent } from "@/lib/content";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
   axes: ["wdth"],
   display: "swap",
@@ -67,7 +67,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { site } = await getContent();
   return (
-    <html lang="en" className={`${archivo.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${mona.variable} ${geistMono.variable}`}>
       <body className="min-h-screen">
         <SmoothScroll />
         <Navbar availability={site.availability} />

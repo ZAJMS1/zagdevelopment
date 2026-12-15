@@ -24,6 +24,7 @@ export function Navbar({ availability }: { availability: string }) {
   const pathname = usePathname();
   const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export function Navbar({ availability }: { availability: string }) {
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setOpen(false);
+    setHighlight(null);
   }
 
   useEffect(() => {
@@ -71,26 +73,34 @@ export function Navbar({ availability }: { availability: string }) {
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         scrolled || open || pathname !== "/" ? "bg-[var(--bg)] lg:bg-[var(--bg)]/95 lg:backdrop-blur-lg" : "bg-transparent",
       )}>
-        <div className="studio-width">
+        <div className="studio-width relative">
+          <span aria-hidden className="nav-progress" />
           <div className={cn(
             "flex items-center justify-between gap-3 border-b border-white/12 transition-[padding] duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr]",
             scrolled ? "py-2" : "py-3 sm:py-5",
           )}>
             <Logo className="justify-self-start" />
-            <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+            <nav aria-label="Main" className="hidden items-center gap-9 lg:flex"
+              onPointerLeave={() => setHighlight(null)} onBlur={() => setHighlight(null)}>
               {NAV.map((item) => {
                 const active = pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    onPointerEnter={() => setHighlight(item.href)}
+                    onFocus={() => setHighlight(item.href)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex h-11 items-center text-[15px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:bg-[var(--brand)] after:transition-transform after:duration-300",
-                      active ? "text-[var(--brand)]" : "text-[var(--fg)] after:scale-x-0 hover:text-[var(--brand)] hover:after:scale-x-100",
+                      "relative flex h-11 items-center text-[15px] font-medium transition-colors hover:text-ice",
+                      active && "text-ice",
                     )}
                   >
                     {item.label}
+                    {(highlight ? highlight === item.href : active) && (
+                      <motion.span aria-hidden layoutId="nav-indicator" className="absolute inset-x-0 bottom-1 h-0.5 rounded-full bg-ice"
+                        transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.32, bounce: 0.06 }} />
+                    )}
                   </Link>
                 );
               })}
@@ -107,18 +117,13 @@ export function Navbar({ availability }: { availability: string }) {
                 onClick={() => setOpen((v) => !v)}
                 className="relative flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg)] lg:hidden"
               >
-                <span
-                  className={cn(
-                    "absolute h-[1.5px] w-[18px] rounded bg-current transition-transform duration-500 ease-[var(--ease-out-expo)]",
-                    open ? "rotate-45" : "-translate-y-[4px]",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute h-[1.5px] w-[18px] rounded bg-current transition-transform duration-500 ease-[var(--ease-out-expo)]",
-                    open ? "-rotate-45" : "translate-y-[4px]",
-                  )}
-                />
+                {[-1, 1].map(side => (
+                  <motion.span key={side} aria-hidden initial={false}
+                    className="absolute h-[1.5px] w-5 rounded bg-current"
+                    animate={{ y: open ? 0 : side * 4, rotate: open ? side * -45 : 0 }}
+                    transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.35, bounce: 0.09 }}
+                  />
+                ))}
               </button>
             </div>
           </div>

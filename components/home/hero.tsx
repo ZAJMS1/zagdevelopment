@@ -12,10 +12,11 @@ import type { HomeContent } from "@/lib/content/types";
 
 const MarkScene = dynamic(() => import("@/components/three/mark-scene"), { ssr: false });
 
-export function Hero({ home, availability, location }: {
+export function Hero({ home, availability, location, exploreHref }: {
   home: HomeContent;
   availability: string;
   location: string;
+  exploreHref: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -24,20 +25,24 @@ export function Hero({ home, availability, location }: {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const proximity = useMotionValue(0);
   const drift = useSpring(useTransform(x, [-1, 1], [-26, 26]), { stiffness: 60, damping: 18 });
   const lift = useSpring(useTransform(y, [-1, 1], [-44, 44]), { stiffness: 60, damping: 18 });
 
   function follow(event: PointerEvent) {
     if (!stage.current || !can3D) return;
     const rect = stage.current.getBoundingClientRect();
-    x.set(Math.tanh(((event.clientX - rect.left) / rect.width - 0.5) * 2.8));
-    y.set(Math.tanh(((event.clientY - rect.top) / rect.height - 0.5) * 2.8));
+    const dx = (event.clientX - rect.left) / rect.width - 0.5;
+    const dy = (event.clientY - rect.top) / rect.height - 0.5;
+    x.set(Math.tanh(dx * 2.8));
+    y.set(Math.tanh(dy * 2.8));
+    proximity.set(Math.max(0, Math.min(1, 2 - Math.hypot(dx * 3.6, dy * 4.6))));
   }
 
   return (
     <section ref={ref} data-tone="dark" className="home-hero" onPointerMove={follow}
       onPointerDown={follow}
-      onPointerLeave={() => { x.set(0); y.set(0); }}
+      onPointerLeave={() => { x.set(0); y.set(0); proximity.set(0); }}
     >
       <div className="studio-width flex flex-col">
         <div className="hero-layout">
@@ -66,7 +71,7 @@ export function Hero({ home, availability, location }: {
             </motion.div>
             <div className="mark-object">
               {can3D ? (
-                <MarkScene progress={scrollYProgress} active={visible} x={x} y={y} />
+                <MarkScene progress={scrollYProgress} active={visible} x={x} y={y} proximity={proximity} />
               ) : (
                 <MetalMark active={visible} />
               )}
@@ -74,7 +79,7 @@ export function Hero({ home, availability, location }: {
           </div>
         </div>
         <div className="hero-foot">
-          <a href="#showcase" className="group inline-flex min-h-11 items-center gap-3 hover:text-[var(--brand)]">
+          <a href={exploreHref} className="group inline-flex min-h-11 items-center gap-3 hover:text-[var(--brand)]">
             <span aria-hidden className="flex h-6 w-4 justify-center rounded-full border border-current pt-1">
               <span className="h-1.5 w-0.5 rounded-full bg-current transition-transform group-hover:translate-y-1" />
             </span>

@@ -12,14 +12,16 @@ const DEPTH = 0.34;
 
 // Sample long studio lights in reflection space. The bevels catch narrow
 // highlights while the faces reflect broader bands of sky and midnight blue.
-function metal(tone: MarkTone) {
+function metal(tone: MarkTone, pointer: THREE.Vector3) {
   const tint = { navy: "#6aadff", graphite: "#98bbed", silver: "#e4f4ff" }[tone];
   return new THREE.ShaderMaterial({
-    uniforms: { tint: { value: new THREE.Color(tint) } },
+    uniforms: { tint: { value: new THREE.Color(tint) }, pointer: { value: pointer } },
     vertexShader: `
       varying vec3 vNormal;
       varying vec3 vEye;
+      varying vec2 vFace;
       void main() {
+        vFace = position.xy;
         vec4 view = modelViewMatrix * vec4(position, 1.);
         vEye = -view.xyz;
         vNormal = normalMatrix * normal;
@@ -28,6 +30,8 @@ function metal(tone: MarkTone) {
     `,
     fragmentShader: `
       uniform vec3 tint;
+      uniform vec3 pointer;
+      varying vec2 vFace;
       varying vec3 vNormal;
       varying vec3 vEye;
       float stripe(float x, float width) {
@@ -46,6 +50,10 @@ function metal(tone: MarkTone) {
         light += vec3(0.72,0.88,1.) * (stripe(u - 0.22, 0.045)
           + 1.4 * stripe(r.y - 0.72, 0.08) + stripe(r.x - 0.8, 0.04));
         light += vec3(.12,.46,1.) * (edge * 1.5 + stripe(r.y + 0.85, .065));
+        // A narrow reflection follows the cursor across the seven faces.
+        vec2 d = vFace - pointer.xy;
+        float glint = stripe(d.x + d.y * .65, .085);
+        light += vec3(.58,.85,1.) * pointer.z * exp(-dot(d,d) * .85) * (.38 + glint);
         gl_FragColor = vec4(light,1.);
         #include <colorspace_fragment>
       }
@@ -57,6 +65,7 @@ interface MarkProps {
   progress: MotionValue<number>;
   x: MotionValue<number>;
   y: MotionValue<number>;
+  proximity: MotionValue<number>;
 }
 
 /** Deterministic pseudo random so server and client agree and reloads look the same. */
@@ -107,15 +116,16 @@ function usePieces(): PieceData[] {
   );
 }
 
-function Mark({ progress, x, y }: MarkProps) {
+function Mark({ progress, x, y, proximity }: MarkProps) {
   const pieces = usePieces();
   const group = useRef<THREE.Group>(null);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const pointer = useMemo(() => new THREE.Vector3(), []);
   const materials = useMemo(() => ({
-    navy: metal("navy"),
-    silver: metal("silver"),
-    graphite: metal("graphite"),
-  }), []);
+    navy: metal("navy", pointer),
+    silver: metal("silver", pointer),
+    graphite: metal("graphite", pointer),
+  }), [pointer]);
   const born = useRef<number | null>(null);
 
   useFrame((state, delta) => {
@@ -123,6 +133,11 @@ function Mark({ progress, x, y }: MarkProps) {
     if (born.current === null) born.current = now;
     const t = now - born.current;
     const scroll = progress.get();
+    pointer.set(
+      THREE.MathUtils.damp(pointer.x, x.get() * 2.25, 12, delta),
+      THREE.MathUtils.damp(pointer.y, -y.get() * 1.85, 12, delta),
+      THREE.MathUtils.damp(pointer.z, proximity.get() * (1 - scroll), 7, delta),
+    );
 
     pieces.forEach((p, i) => {
       const mesh = refs.current[i];
@@ -130,7 +145,7 @@ function Mark({ progress, x, y }: MarkProps) {
       const k = easeOutQuart(THREE.MathUtils.clamp((t - p.delay) / 1.25, 0, 1));
       const inv = 1 - k;
       // Assemble from scattered, then drift apart again as the hero scrolls away.
-      const spread = 0.034 + scroll * (0.9 + rand(i + 21) * 0.9);
+      const spread = 0.034 + pointer.z * 0.09 + scroll * (0.9 + rand(i + 21) * 0.9);
       mesh.position.set(
         p.start.x * inv + p.dir.x * spread,
         p.start.y * inv + p.dir.y * spread,

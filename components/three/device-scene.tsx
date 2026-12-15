@@ -47,26 +47,46 @@ function Screen({
   swap: React.RefObject<number>;
 }) {
   const geometry = useMemo(() => roundedRect(w, h, r), [w, h, r]);
-  const matA = useRef<THREE.MeshBasicMaterial>(null);
-  const matB = useRef<THREE.MeshBasicMaterial>(null);
+  // Select one image per pixel so the two layouts never ghost over each
+  // other if someone stops scrolling during the transition.
+  const surface = useRef<THREE.ShaderMaterial>(null);
   useFrame(() => {
-    const on = power.current ?? 1;
-    const s = swap.current ?? 0;
-    if (matA.current) matA.current.color.setScalar(on);
-    if (matB.current) {
-      matB.current.color.setScalar(on);
-      matB.current.opacity = s;
-    }
+    if (!surface.current) return;
+    surface.current.uniforms.brightness.value = power.current;
+    surface.current.uniforms.reveal.value = swap.current;
   });
+
   return (
-    <group>
-      <mesh geometry={geometry}>
-        <meshBasicMaterial ref={matA} map={a} toneMapped={false} />
-      </mesh>
-      <mesh geometry={geometry} position-z={0.0008}>
-        <meshBasicMaterial ref={matB} map={b} toneMapped={false} transparent opacity={0} />
-      </mesh>
-    </group>
+    <mesh geometry={geometry}>
+      <shaderMaterial
+        ref={surface}
+        uniforms={{
+          draft: { value: a },
+          finished: { value: b },
+          brightness: { value: 0 },
+          reveal: { value: 0 },
+        }}
+        vertexShader={`
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+          }
+        `}
+        fragmentShader={`
+          varying vec2 vUv;
+          uniform sampler2D draft;
+          uniform sampler2D finished;
+          uniform float brightness;
+          uniform float reveal;
+          void main() {
+            vec3 color = vUv.x < reveal ? texture2D(finished, vUv).rgb : texture2D(draft, vUv).rgb;
+            gl_FragColor = vec4(color * brightness, 1.);
+            #include <colorspace_fragment>
+          }
+        `}
+      />
+    </mesh>
   );
 }
 
@@ -106,7 +126,7 @@ function Rig({ progress }: { progress: MotionValue<number> }) {
     const enter = range(p, 0.4, 0.68);
     const settle = range(p, 0.7, 1);
     power.current = range(p, 0.2, 0.36);
-    swap.current = range(p, 0.76, 0.9);
+    swap.current = range(p, 0.68, 0.82);
 
     if (lid.current) lid.current.rotation.x = lerp(Math.PI / 2 - 0.002, -0.3, open);
 

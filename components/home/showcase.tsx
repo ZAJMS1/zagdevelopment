@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useCan3D, useNearViewport } from "@/components/three/use-webgl";
 import { DeviceMockup } from "@/components/device-mockup";
 import { useMediaQuery } from "@/components/use-media-query";
@@ -61,6 +61,7 @@ export function Showcase({ title, steps }: ShowcaseProps) {
 function AnimatedShowcase({ title, steps, can3D }: ShowcaseProps & { can3D: boolean | null }) {
   const ref = useRef<HTMLElement>(null);
   const near = useNearViewport(ref);
+  const loadScene = useInView(ref, { once: true, margin: "600px 0px" });
   // The sticky stage occupies 100 of the track's 250 small viewport units.
   // Measuring both against the track keeps Safari toolbar changes out of the timeline.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "60% start"] });
@@ -81,7 +82,7 @@ function AnimatedShowcase({ title, steps, can3D }: ShowcaseProps & { can3D: bool
 
         <div className="relative my-4 flex min-h-0 flex-1 items-center justify-center [container-type:size]">
           {can3D === false && <DeviceMockup progress={scrollYProgress} />}
-          {can3D && <DeviceScene progress={scrollYProgress} active={near} />}
+          {can3D && loadScene && <DeviceScene progress={scrollYProgress} active={near} />}
         </div>
 
         {/* Steps */}
