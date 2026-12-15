@@ -5,7 +5,7 @@ import { useRef, type PointerEvent } from "react";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ButtonLink } from "@/components/ui/button";
 import { WordsReveal } from "@/components/reveal";
-import { ZagMark } from "@/components/zag-mark";
+import { MetalMark } from "./metal-mark";
 import { LightTrails } from "@/components/light-trails";
 import { useCan3D, useNearViewport } from "@/components/three/use-webgl";
 import type { HomeContent } from "@/lib/content/types";
@@ -68,7 +68,7 @@ export function Hero({ home, availability, location }: {
               {can3D ? (
                 <MarkScene progress={scrollYProgress} active={visible} x={x} y={y} />
               ) : (
-                <ZagMark className="h-auto w-[68%]" />
+                <MetalMark active={visible} />
               )}
             </div>
           </div>

@@ -34,8 +34,8 @@ export function LightTrails() {
         ))}
       </g>
       <g stroke={`url(#${id})`} fill="none">
-        <path d={curve(11)} strokeWidth="44" opacity=".26" style={{ filter: "blur(38px)" }} />
-        <path d={curve(12)} strokeWidth="9" opacity=".62" style={{ filter: "blur(8px)" }} />
+        <path className="trail-glow" d={curve(11)} strokeWidth="44" opacity=".26" style={{ filter: "blur(38px)" }} />
+        <path className="trail-glow" d={curve(12)} strokeWidth="9" opacity=".62" style={{ filter: "blur(8px)" }} />
         {Array.from({ length: 54 }, (_, i) => (
           <path key={i} d={curve(i < 36 ? i * .78 : (i - 36) * 5 - 30)}
             strokeWidth={i === 16 ? 2 : .7} opacity={i === 16 ? .92 : i < 36 ? .15 + (i % 7) * .042 : .16} />

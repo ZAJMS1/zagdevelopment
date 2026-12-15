@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { useMediaQuery } from "@/components/use-media-query";
 import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 
 let active: Lenis | null = null;
@@ -17,7 +18,8 @@ export function scrollToY(top: number) {
 export function SmoothScroll() {
   const pathname = usePathname();
   const reduce = usePrefersReducedMotion();
-  const disabled = reduce || pathname.startsWith("/configuration");
+  const touch = useMediaQuery("(pointer: coarse)");
+  const disabled = touch !== false || reduce || pathname.startsWith("/configuration");
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {

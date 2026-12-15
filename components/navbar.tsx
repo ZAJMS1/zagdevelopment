@@ -69,7 +69,7 @@ export function Navbar({ availability }: { availability: string }) {
     <>
       <header data-tone="dark" className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
-        scrolled || open || pathname !== "/" ? "bg-[var(--bg)]/95 backdrop-blur-lg" : "bg-transparent",
+        scrolled || open || pathname !== "/" ? "bg-[var(--bg)] lg:bg-[var(--bg)]/95 lg:backdrop-blur-lg" : "bg-transparent",
       )}>
         <div className="studio-width">
           <div className={cn(

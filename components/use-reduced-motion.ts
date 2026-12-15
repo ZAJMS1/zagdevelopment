@@ -1,16 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMediaQuery } from "./use-media-query";
 
-const query = "(prefers-reduced-motion: reduce)";
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-/** Keep the server and hydration markup identical before reading the OS preference. */
 export function usePrefersReducedMotion() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+  return useMediaQuery("(prefers-reduced-motion: reduce)") ?? false;
 }

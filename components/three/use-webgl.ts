@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useMediaQuery } from "@/components/use-media-query";
 import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 
 let cached: boolean | undefined;
@@ -16,15 +17,17 @@ function detect(): boolean {
   return cached;
 }
 
+// Check the input and viewport before probing WebGL. Phones in landscape
+// can be as wide as a desktop layout, but still use a coarse pointer.
+const desktop = "(min-width: 56rem) and (pointer: fine)";
+
 const noop = () => () => {};
 
-/**
- * Whether to render 3D: false under reduced motion or without WebGL, so those
- * visitors get the static version instead of a blank box. Null on the server.
- */
+/** Only probe WebGL on desktops that will actually use it. */
 export function useCan3D(): boolean | null {
   const reduce = usePrefersReducedMotion();
-  return useSyncExternalStore(noop, () => !reduce && detect(), () => null);
+  const eligible = useMediaQuery(desktop);
+  return useSyncExternalStore(noop, () => eligible && !reduce && detect(), () => null);
 }
 
 /** True while the element is on (or near) the screen, used to pause rendering. */

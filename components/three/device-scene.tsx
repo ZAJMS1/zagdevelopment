@@ -79,8 +79,7 @@ function Rig({ progress }: { progress: MotionValue<number> }) {
 
   const size = useThree((st) => st.size);
   // Fit the pair to its band between the heading and the steps.
-  const fit = size.width < 640 ? 0.78 : size.width < 1024 ? 0.92 : 1.02;
-  const narrow = size.width < 640;
+  const fit = Math.min(1.02, (size.width / size.height) * 0.65);
   const laptop = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
   const phone = useRef<THREE.Group>(null);
@@ -114,12 +113,12 @@ function Rig({ progress }: { progress: MotionValue<number> }) {
     if (laptop.current) {
       laptop.current.rotation.y = lerp(-0.75, -0.14, range(p, 0, 0.42)) - settle * 0.1;
       laptop.current.rotation.x = lerp(0.62, 0.16, range(p, 0, 0.42));
-      laptop.current.position.x = lerp(0, narrow ? -0.35 : -0.55, enter);
+      laptop.current.position.x = lerp(0, -0.55, enter);
       laptop.current.position.y = lerp(-0.25, -0.55, open) + Math.sin(t * 0.7) * 0.025;
     }
 
     if (phone.current) {
-      phone.current.position.set(lerp(4.6, narrow ? 1.05 : 1.95, enter), lerp(-3.2, narrow ? -0.55 : -0.25, enter) + Math.sin(t * 0.9 + 1) * 0.03, lerp(2.4, 1.05, enter));
+      phone.current.position.set(lerp(4.6, 1.95, enter), lerp(-3.2, -0.25, enter) + Math.sin(t * 0.9 + 1) * 0.03, lerp(2.4, 1.05, enter));
       phone.current.rotation.set(lerp(0.5, 0.06, enter), lerp(-1.4, -0.32, enter) + settle * 0.12, lerp(0.6, 0.02, enter));
       phone.current.visible = enter > 0.001;
     }
@@ -129,7 +128,7 @@ function Rig({ progress }: { progress: MotionValue<number> }) {
   });
 
   return (
-    <group scale={fit} position={[0, size.width < 640 ? 0.15 : 0.05, 0]}>
+    <group scale={fit} position={[0, 0.05, 0]}>
       <group ref={laptop}>
         <Laptop
           lidRef={lid}

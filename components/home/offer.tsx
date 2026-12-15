@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useMediaQuery } from "@/components/use-media-query";
 import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import { scrollToY } from "@/components/smooth-scroll";
 import { cn } from "@/lib/cn";
@@ -123,7 +124,7 @@ function SupportVisual({ on }: { on: boolean }) {
   return (
     <div className="mx-auto flex w-full max-w-[320px] flex-col gap-2.5 text-[14px]">
       <motion.div
-        className="max-w-[80%] self-start rounded-[20px] rounded-bl-md bg-[var(--color-paper-2)] px-4 py-2.5"
+        className="max-w-[80%] self-start rounded-[20px] rounded-bl-md bg-[var(--surface)] px-4 py-2.5"
         initial={{ opacity: 0, y: 14, scale: 0.92 }}
         animate={on ? { opacity: 1, y: 0, scale: 1 } : {}}
         transition={{ duration: 0.6, ease: EASE, delay: 0.3 }}
@@ -140,8 +141,8 @@ function SupportVisual({ on }: { on: boolean }) {
           <motion.span
             key={d}
             className="h-1.5 w-1.5 rounded-full bg-[var(--on-brand)]/80"
-            animate={{ y: [0, -3, 0] }}
-            transition={{ duration: 0.6, repeat: Infinity, delay: d * 0.12 }}
+            animate={on ? { y: [0, -3, 0] } : {}}
+            transition={{ duration: 0.6, repeat: 2, delay: 1 + d * 0.12 }}
           />
         ))}
       </motion.div>
@@ -189,21 +190,43 @@ function StepFill({ progress, index, count }: { progress: MotionValue<number>; i
  */
 type OfferProps = { title: string; intro: string; points: TextItem[] };
 
+// A fixed-height stage cannot contain a visual and four expanded rows on
+// small screens. Let each example take the space its own copy needs.
+function OfferExample({ point, index }: { point: TextItem; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { once: true, amount: 0.25 });
+  const Visual = VISUALS[index];
+  return (
+    <div ref={ref}>
+      {Visual && (
+        <div aria-hidden className="mb-6 flex min-h-64 items-center justify-center rounded-[20px] bg-[var(--surface-2)] px-5 py-7">
+          <div className="w-full"><Visual on={visible} /></div>
+        </div>
+      )}
+      <h3 className="title">{point.title}</h3>
+      <p className="mt-3 text-[var(--fg-muted)]">{point.body}</p>
+    </div>
+  );
+}
+
 export function Offer(props: OfferProps) {
   const reduce = usePrefersReducedMotion();
+  const compact = useMediaQuery("(max-width: 63.99rem), (max-height: 39rem)");
   const { title, intro, points } = props;
-  if (reduce) {
+  if (reduce || compact) {
     return (
-      <section data-tone="light" className="py-24">
+      <section data-tone="light" className="py-20">
         <div className="container-x">
           <h2 className="display-lg max-w-3xl">{title}</h2>
           <p className="lede mt-6 max-w-[52ch]">{intro}</p>
-          {points.map((point) => (
-            <div key={point.id} className="mt-8 grid gap-4 border-t border-[var(--line)] pt-8 md:grid-cols-2">
-              <h3 className="title">{point.title}</h3>
-              <p className="text-[var(--fg-muted)]">{point.body}</p>
-            </div>
-          ))}
+          <div className="mt-12 grid gap-12 md:grid-cols-2">
+            {points.map((point, index) => reduce ? (
+              <div key={point.id} className="border-t border-[var(--line)] pt-6">
+                <h3 className="title">{point.title}</h3>
+                <p className="mt-3 text-[var(--fg-muted)]">{point.body}</p>
+              </div>
+            ) : <OfferExample key={point.id} point={point} index={index} />)}
+          </div>
         </div>
       </section>
     );
