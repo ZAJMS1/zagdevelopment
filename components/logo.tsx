@@ -7,12 +7,12 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="ZAG Development home"
-      className={cn("group inline-flex items-center gap-2.5", className)}
+      className={cn("group inline-flex min-h-11 items-center gap-2.5", className)}
     >
-      <ZagMark className="h-[18px] w-auto transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110" />
-      <span className="flex items-baseline gap-1.5 leading-none">
-        <span className="text-[17px] font-[850] tracking-[-0.02em] [font-stretch:125%]">ZAG</span>
-        <span className="hidden text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[var(--fg-subtle)] [font-stretch:125%] sm:inline">
+      <ZagMark className="h-6 w-auto transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-6deg] group-hover:scale-110 sm:h-7" />
+      <span className="flex flex-col gap-1 leading-none">
+        <span className="text-[20px] font-[850] tracking-[0.035em] [font-stretch:125%]">ZAG</span>
+        <span className="text-[8px] font-medium uppercase tracking-[0.13em] text-[var(--fg-muted)]">
           Development
         </span>
       </span>

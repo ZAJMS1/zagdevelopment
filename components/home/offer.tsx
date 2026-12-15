@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import { scrollToY } from "@/components/smooth-scroll";
 import { cn } from "@/lib/cn";
 import type { TextItem } from "@/lib/content/types";
@@ -14,7 +15,7 @@ function LayoutVisual({ on }: { on: boolean }) {
     { x: 6, y: 8, w: 88, h: 7, c: "bg-[var(--color-navy)]" },
     { x: 6, y: 22, w: 52, h: 12, c: "bg-[var(--fg-subtle)]" },
     { x: 6, y: 38, w: 40, h: 4, c: "bg-[var(--line)]" },
-    { x: 6, y: 46, w: 22, h: 7, c: "bg-[var(--color-copper)] rounded-full" },
+    { x: 6, y: 46, w: 22, h: 7, c: "bg-[var(--color-blue)] rounded-full" },
     { x: 62, y: 22, w: 32, h: 31, c: "bg-[var(--color-paper-2)]" },
     { x: 6, y: 62, w: 27, h: 28, c: "bg-[var(--color-paper-2)]" },
     { x: 37, y: 62, w: 27, h: 28, c: "bg-[var(--color-paper-2)]" },
@@ -174,7 +175,7 @@ function StepFill({ progress, index, count }: { progress: MotionValue<number>; i
   const scaleX = useTransform(progress, (p) => Math.min(1, Math.max(0, p * count - index)));
   return (
     <span aria-hidden className="absolute inset-x-5 bottom-0 h-[3px] overflow-hidden rounded-full bg-[var(--color-paper-2)] sm:inset-x-6">
-      <motion.span className="block h-full origin-left rounded-full bg-[var(--color-navy)]" style={{ scaleX }} />
+      <motion.span className="block h-full origin-left rounded-full bg-[var(--color-blue)]" style={{ scaleX }} />
     </span>
   );
 }
@@ -186,7 +187,32 @@ function StepFill({ progress, index, count }: { progress: MotionValue<number>; i
  * its own pace. The bar under it follows the scroll, showing how far it is to
  * the next point. Picking a point scrolls straight to its step.
  */
-export function Offer({ title, intro, points }: { title: string; intro: string; points: TextItem[] }) {
+type OfferProps = { title: string; intro: string; points: TextItem[] };
+
+export function Offer(props: OfferProps) {
+  const reduce = usePrefersReducedMotion();
+  const { title, intro, points } = props;
+  if (reduce) {
+    return (
+      <section data-tone="light" className="py-24">
+        <div className="container-x">
+          <h2 className="display-lg max-w-3xl">{title}</h2>
+          <p className="lede mt-6 max-w-[52ch]">{intro}</p>
+          {points.map((point) => (
+            <div key={point.id} className="mt-8 grid gap-4 border-t border-[var(--line)] pt-8 md:grid-cols-2">
+              <h3 className="title">{point.title}</h3>
+              <p className="text-[var(--fg-muted)]">{point.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return <AnimatedOffer {...props} />;
+}
+
+function AnimatedOffer({ title, intro, points }: OfferProps) {
   const track = useRef<HTMLDivElement>(null);
   const count = Math.min(points.length, VISUALS.length);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
@@ -280,7 +306,7 @@ export function Offer({ title, intro, points }: { title: string; intro: string; 
               id="offer-stage"
               role="tabpanel"
               aria-labelledby={current ? `offer-tab-${current.id}` : undefined}
-              className="order-1 flex aspect-[16/11] max-h-[38svh] items-center justify-center rounded-[32px] bg-[var(--surface-2)] px-6 sm:aspect-[4/3] lg:order-2 lg:max-h-[64svh]"
+              className="order-1 flex aspect-[16/11] max-h-[38svh] items-center justify-center rounded-[20px] bg-[var(--surface-2)] px-6 sm:aspect-[4/3] lg:order-2 lg:max-h-[64svh]"
             >
               {/* Keyed by the point and the lock, so each animation plays from the start once pinned. */}
               {Visual && (

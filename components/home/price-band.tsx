@@ -3,7 +3,7 @@ import { Check } from "@/components/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import type { PricingContent } from "@/lib/content/types";
 
-const PRICE = "block text-[clamp(4rem,9vw,7.5rem)] font-[850] leading-[0.85] tracking-[-0.05em] [font-stretch:118%]";
+const PRICE = "block text-[clamp(4rem,9vw,7.5rem)] font-[670] leading-[0.85] tracking-[-0.05em] [font-stretch:100%]";
 
 function Half({
   price,
@@ -21,14 +21,14 @@ function Half({
   return (
     <div className="px-7 py-10 sm:px-12 sm:py-14">
       <span className="flex items-baseline gap-2">
-        <CountUp value={price} prefix="$" className={muted ? `${PRICE} text-[var(--fg-muted)]` : PRICE} />
+        <CountUp value={price} prefix="$" className={muted ? `${PRICE} text-[var(--brand)]` : PRICE} />
         {suffix && <span className="text-2xl font-semibold text-[var(--fg-subtle)]">{suffix}</span>}
       </span>
       <p className="mt-5 text-[17px] font-medium">{when}</p>
       <ul className="mt-8 space-y-3 text-[15.5px] text-[var(--fg-muted)]">
         {items.map((item) => (
           <li key={item} className="flex gap-3">
-            <Check className="!text-[var(--fg-subtle)]" />
+            <Check className="!text-[var(--brand)]" />
             {item}
           </li>
         ))}
@@ -47,11 +47,11 @@ export function PriceBand({ pricing }: { pricing: PricingContent }) {
     <section data-tone="dark" className="relative overflow-hidden py-28 sm:py-36">
       <div className="container-x">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="display-md mx-auto max-w-[22ch]">Our price is one flat number, written down before we start.</h2>
+          <h2 className="display-md mx-auto max-w-[22ch]">What it costs to build and run your website.</h2>
           <p className="mx-auto mt-6 max-w-[50ch] text-[17px] leading-relaxed text-[var(--fg-muted)]">{pricing.note}</p>
         </div>
 
-        <div className="relative mx-auto mt-16 grid max-w-5xl overflow-hidden rounded-[36px] bg-[var(--surface)] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] md:grid-cols-2">
+        <div className="relative mx-auto mt-16 grid max-w-5xl overflow-hidden rounded-[20px] bg-[var(--surface)] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] md:grid-cols-2">
           <Half price={pricing.setup} when="Once, to design and build your website." items={pricing.included.slice(0, 4)} />
           <div className="border-t border-[var(--line)] md:border-l md:border-t-0">
             <Half

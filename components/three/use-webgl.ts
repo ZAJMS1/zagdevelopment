@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 
 let cached: boolean | undefined;
 
 function detect(): boolean {
   if (cached !== undefined) return cached;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return (cached = false);
   try {
     const canvas = document.createElement("canvas");
-    cached = Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    cached = Boolean(canvas.getContext("webgl2"));
   } catch {
     cached = false;
   }
@@ -23,7 +23,8 @@ const noop = () => () => {};
  * visitors get the static version instead of a blank box. Null on the server.
  */
 export function useCan3D(): boolean | null {
-  return useSyncExternalStore(noop, detect, () => null);
+  const reduce = usePrefersReducedMotion();
+  return useSyncExternalStore(noop, () => !reduce && detect(), () => null);
 }
 
 /** True while the element is on (or near) the screen, used to pause rendering. */

@@ -1,30 +1,31 @@
+/* Hallmark · ZAG Development · atmospheric · midnight navy and ice blue by request
+ * hero: responsive metal mark · nav: fixed masthead · footer: oversized wordmark */
 @import "tailwindcss";
 
-/*
- * ZAG design system
- *
- * Three colors, picked with the one-accent method:
- *   paper   the light neutral field, a cool off-white with a soft paper grain
- *   navy    the dark color, taken straight from the ZAG logo; used for type
- *           and for the dark sections
- *   copper  the accent, about 150 degrees around the color wheel from navy.
- *           Used sparingly: the main button and one highlighted word.
- * The logo keeps its own silver and graphite; they appear only inside the mark.
- *
- * One typeface: Archivo, a variable grotesque with a width axis. Headlines
- * run it expanded, which echoes the wide ZAG wordmark; body copy runs it at
- * normal width.
- */
-
 @theme {
-  --color-navy: #0b2a47;
-  --color-navy-2: #10345a;
-  --color-navy-3: #163d66;
-  --color-navy-line: #234a72;
-  --color-copper: #f0661e;
-  --color-paper: #e8e9eb;
-  --color-paper-2: #dcdee2;
-  --color-paper-line: #c9cdd3;
+  --color-navy: #050b16;
+  --color-snow: #f5f9ff;
+  --color-fog: #b5c4d9;
+  --color-mist: #94a9c3;
+  --color-steel: #7b9abb;
+  --color-slate-ink: #4a5b70;
+  --color-slate-muted: #56657a;
+  --color-halo: #276eec54;
+  --color-aura: #0b3364a6;
+  --color-spark: #c3eaff;
+  --color-rim: #75caff;
+  --color-divider: rgb(255 255 255 / 13%);
+  --color-signal: rgb(132 211 255 / .11);
+  --color-ice: #9ad8ff;
+  --color-ice-light: #c1e8ff;
+  --color-blue: #185bad;
+  --color-navy-2: #0d192b;
+  --color-navy-3: #162841;
+  --color-navy-line: #26364d;
+  --color-copper: #f0661e; /* editor only */
+  --color-paper: #f2f6fb;
+  --color-paper-2: #e2ebf5;
+  --color-paper-line: #cdd9e6;
 
   /* Logo colors, sampled from the original artwork. Mark only. */
   --color-logo-navy: #0d3960;
@@ -37,7 +38,7 @@
   --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --radius-card: 28px;
+  --radius-card: 18px;
 }
 
 /* Tone tokens. Light is the default; any element with data-tone="dark" flips
@@ -47,16 +48,15 @@
 :root,
 [data-tone="light"] {
   --bg: var(--color-paper);
-  --texture: url("/textures/paper.webp");
-  --surface: #f3f4f6;
+  --surface: var(--color-white);
   --surface-2: var(--color-paper-2);
   --line: var(--color-paper-line);
   --fg: var(--color-navy);
-  --fg-muted: #4a5b70;
-  --fg-subtle: #56657a;
+  --fg-muted: var(--color-slate-ink);
+  --fg-subtle: var(--color-slate-muted);
   --brand: var(--color-navy);
-  --on-brand: #f3f4f6;
-  --accent-ink: #a8400c;
+  --on-brand: var(--color-white);
+  --accent-ink: var(--color-blue);
   --mark-navy: var(--color-logo-navy);
   --mark-silver: var(--color-logo-silver);
   --mark-graphite: var(--color-logo-graphite);
@@ -66,23 +66,27 @@
    paper so the logo stays visible. */
 [data-tone="dark"] {
   --bg: var(--color-navy);
-  --texture: url("/textures/paper-dark.webp");
   --surface: var(--color-navy-2);
   --surface-2: var(--color-navy-3);
   --line: var(--color-navy-line);
-  --fg: #eef0f3;
-  --fg-muted: #b6c1ce;
-  --fg-subtle: #9aa8b9;
-  --brand: #eef0f3;
+  --fg: var(--color-snow);
+  --fg-muted: var(--color-fog);
+  --fg-subtle: var(--color-mist);
+  --brand: var(--color-ice);
   --on-brand: var(--color-navy);
-  --accent-ink: var(--color-copper);
-  --mark-navy: #eef0f3;
-  --mark-silver: var(--color-logo-silver);
-  --mark-graphite: #5f6f82;
+  --accent-ink: var(--color-ice);
+  --mark-navy: var(--color-snow);
+  --mark-silver: var(--color-ice);
+  --mark-graphite: var(--color-steel);
   color-scheme: dark;
 }
 
 @layer base {
+  html, body { overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-padding-top: 4rem; } }
+  h1, h2, h3 { text-wrap: balance; min-width: 0; overflow-wrap: break-word; }
+  a:active { opacity: .88; }
+  button:enabled { cursor: pointer; }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -91,19 +95,17 @@
   }
   body {
     font-family: var(--font-sans);
-    background: var(--bg) var(--texture);
+    background: var(--bg);
     color: var(--fg);
     font-size: 17px;
     line-height: 1.5;
   }
   [data-tone] {
     background-color: var(--bg);
-    background-image: var(--texture);
-    background-size: 384px 384px;
     color: var(--fg);
   }
   ::selection {
-    background: var(--color-copper);
+    background: var(--color-ice);
     color: var(--color-navy);
   }
   :focus-visible {
@@ -125,27 +127,19 @@
 }
 
 /* Typography scale */
-@utility display-xl {
-  font-size: clamp(2.5rem, 5.4vw, 5.1rem);
-  line-height: 0.98;
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
 @utility display-lg {
   font-size: clamp(2.1rem, 4.6vw, 4.25rem);
   line-height: 1.02;
-  font-weight: 760;
-  font-stretch: 110%;
-  letter-spacing: -0.03em;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 @utility display-md {
   font-size: clamp(1.6rem, 2.8vw, 2.5rem);
   line-height: 1.08;
-  font-weight: 720;
-  font-stretch: 106%;
+  font-weight: 630;
+  font-stretch: 100%;
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
@@ -200,4 +194,157 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+@utility studio-width {
+  margin-inline: auto;
+  width: min(88%, 80rem);
+  @media (width < 48rem) {
+    width: calc(100% - 2.5rem);
+  }
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  min-height: 100svh;
+  padding-top: 5.25rem;
+}
+.hero-layout {
+  display: grid;
+  grid-template-columns: 53% minmax(0, 1fr);
+  align-items: center;
+  flex: 1;
+  padding-block: 2rem;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.hero-title {
+  font-size: clamp(3.7rem, 6.65vw, 6rem);
+  font-weight: 630;
+  letter-spacing: -0.045em;
+  line-height: 1.015;
+  text-wrap: wrap;
+}
+.hero-title [aria-hidden] > span:nth-last-child(-n+2) {
+  color: var(--brand);
+}
+.mark-stage {
+  position: relative;
+  aspect-ratio: 1.24;
+  pointer-events: none;
+}
+.mark-object {
+  position: absolute;
+  inset: 0 -12%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.hero-light {
+  position: absolute;
+  width: max(300%, 128vw);
+  height: 190%;
+  right: min(-27%, calc(36rem - 50vw));
+  top: -45%;
+  background:
+    radial-gradient(ellipse 23% 31% at 74% 51%, var(--color-halo), transparent),
+    radial-gradient(ellipse 45% 58% at 77% 49%, var(--color-aura), transparent);
+  mask-image: linear-gradient(transparent, black 20%, black 80%, transparent),
+    radial-gradient(ellipse 32% 33% at 33% 45%, transparent, black);
+  mask-composite: intersect;
+}
+.light-trails {
+  width: 100%;
+  height: 100%;
+  color: var(--color-spark);
+}
+.light-pulse {
+  stroke-dasharray: 3 97;
+  animation: pulse-run 6s linear infinite;
+  animation-play-state: inherit;
+}
+.hero-light * { animation-play-state: inherit; }
+@keyframes pulse-run {
+  to { stroke-dashoffset: -100; }
+}
+.hero-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  border-top: 1px solid var(--color-divider);
+  padding-block: 1.4rem;
+  color: var(--fg-muted);
+  font-size: .875rem;
+}
+.availability { display: inline-flex; align-items: center; gap: .65rem; }
+.availability::before {
+  content: "";
+  width: .46rem;
+  height: .46rem;
+  background: var(--brand);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--color-signal), 0 0 14px var(--color-rim);
+}
+@media (width < 64rem) {
+  .hero-copy a { padding-inline: 1rem; font-size: .92rem; gap: .5rem; }
+}
+@media (width < 56rem) {
+  .home-hero { padding-top: 4.5rem; }
+  .hero-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 2.5rem .5rem;
+  }
+  .hero-copy { text-align: center; }
+  .hero-copy p { margin: 1.25rem auto 0; font-size: 1rem; }
+  .hero-copy > div { justify-content: center; margin-top: 1.5rem; }
+  .hero-title { font-size: clamp(2.5rem, 11.7vw, 4.25rem); max-width: 15ch; margin: auto; }
+  .mark-stage { width: min(90%, 27rem, 43svh); aspect-ratio: 1.12; }
+  .hero-light {
+    width: max(270%, 195vw);
+    height: 176%;
+    left: min(-145%, calc(50% - 131vw));
+    top: -38%;
+    mask-image: linear-gradient(transparent, black 20%, black 81%, transparent);
+  }
+  .hero-foot { font-size: .78rem; padding-block: .85rem; }
+}
+@media (width < 30rem) {
+  .hero-copy a { padding-inline: .95rem; font-size: .875rem; height: 3rem; }
+}
+@media (width < 24rem) {
+  .hero-copy a { padding-inline: .75rem; font-size: .82rem; }
+  .hero-copy a svg { display: none; }
+  .hero-foot { font-size: .7rem; gap: .35rem; }
+}
+
+.word-rise { display: inline-block; max-width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .word-rise { animation: rise .78s var(--ease-out-expo) backwards; }
+}
+@keyframes rise {
+  from { transform: translateY(125%); }
+}
+.inner-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 86% at 90% 60%, var(--color-halo), transparent);
+  mask-image: linear-gradient(to right, transparent 30%, black);
+}
+.showcase-stage {
+  background: radial-gradient(ellipse 54% 54% at 50% 49%, var(--color-aura), transparent);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-shot { transition: object-position .7s var(--ease-out-expo); }
+  .project-shot:hover { object-position: 50% 100%; transition: object-position 8s ease-in-out; }
 }

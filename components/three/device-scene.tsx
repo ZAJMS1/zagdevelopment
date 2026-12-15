@@ -167,7 +167,7 @@ export default function DeviceScene({ progress, active = true }: { progress: Mot
       style={{ pointerEvents: "none" }}
       aria-hidden
     >
-      <Studio rim="#f0661e" />
+      <Studio />
       <Suspense fallback={null}>
         <Rig progress={progress} />
       </Suspense>

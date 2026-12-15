@@ -167,7 +167,7 @@ export function ContactForm() {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <p className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-copper)]/12 p-4 text-[14.5px] text-[var(--fg)]">
+            <p className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-blue)]/12 p-4 text-[14.5px] text-[var(--fg)]">
               <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-ink)]" />
               {status.message}
             </p>

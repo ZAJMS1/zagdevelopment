@@ -21,8 +21,8 @@ function hostOf(url: string) {
 /** A flat browser window showing the first screen of the site. */
 function BrowserFrame({ src, url, name }: { src: string; url?: string; name: string }) {
   return (
-    <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.45)]">
-      <div className="flex h-10 items-center justify-center bg-[var(--surface-2)] px-4">
+    <div className="overflow-hidden rounded-xl sm:rounded-[18px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.45)]">
+      <div className="flex h-8 items-center sm:h-10 justify-center bg-[var(--surface-2)] px-4">
         {url && (
           <span className="truncate rounded-full bg-[var(--surface)] px-4 py-1 font-mono text-[12px] text-[var(--fg-muted)]">
             {hostOf(url)}
@@ -37,7 +37,7 @@ function BrowserFrame({ src, url, name }: { src: string; url?: string; name: str
             fill
             sizes="(min-width: 1024px) 860px, 100vw"
             unoptimized={src.startsWith("/api/")}
-            className="object-cover object-top"
+            className="project-shot object-cover object-top"
           />
         )}
       </div>
@@ -48,8 +48,8 @@ function BrowserFrame({ src, url, name }: { src: string; url?: string; name: str
 /** A flat phone outline showing the site's first screen on mobile. */
 function PhoneFrame({ src, name }: { src: string; name: string }) {
   return (
-    <div className="rounded-[38px] bg-[var(--color-navy)] p-[7px] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.6)]">
-      <div className="relative aspect-[9/19.5] overflow-hidden rounded-[31px] bg-[var(--surface-2)]">
+    <div className="rounded-[17%/8%] bg-[var(--color-navy)] p-[3%] shadow-[0_30px_60px_-40px_rgb(11_42_71/0.6)]">
+      <div className="relative aspect-[9/19.5] overflow-hidden rounded-[15%/7%] bg-[var(--surface-2)]">
         {src && (
           <Image
             src={src}
@@ -57,7 +57,7 @@ function PhoneFrame({ src, name }: { src: string; name: string }) {
             fill
             sizes="260px"
             unoptimized={src.startsWith("/api/")}
-            className="object-cover object-top"
+            className="project-shot object-cover object-top"
           />
         )}
       </div>
@@ -71,24 +71,41 @@ export default async function PortfolioPage() {
 
   return (
     <>
-      <PageHero title={work.title} intro={work.intro} />
+      <PageHero title={work.title} intro={work.intro}>
+        <nav aria-label="Jump to a project" className="mt-7 flex flex-wrap gap-x-7 gap-y-2">
+          {projects.map((project) => (
+            <a key={project.id} href={`#${project.id}`} className="flex min-h-11 items-center text-[15px] font-medium text-[var(--brand)] underline decoration-current/40 underline-offset-4 hover:text-[var(--fg)]">
+              {project.name}
+            </a>
+          ))}
+        </nav>
+      </PageHero>
 
       {projects.map((project, i) => (
         <section
           key={project.id}
           id={project.id}
           data-tone="light"
-          className={`scroll-mt-20 py-24 sm:py-32 ${i % 2 === 0 ? "bg-[var(--surface)]" : ""}`}
+          className={`py-14 sm:py-20 ${i % 2 === 0 ? "bg-[var(--surface)]" : ""}`}
         >
           <div className="container-x">
-            <h2 className="display-lg">{project.name}</h2>
-            <p className="mt-3 text-[17px] text-[var(--fg-subtle)]">
-              {[project.category, project.location].filter(Boolean).join(" in ")}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <div>
+                <h2 className="display-lg">{project.name}</h2>
+                <p className="mt-3 text-[17px] text-[var(--fg-subtle)]">
+                  {[project.category, project.location].filter(Boolean).join(" in ")}
+                </p>
+              </div>
+              {project.url && (
+                <ButtonLink href={project.url} external>
+                  Visit the live site<span className="sr-only"> for {project.name}</span>
+                </ButtonLink>
+              )}
+            </div>
 
-            <div className="mt-12 grid items-end gap-8 sm:mt-16 md:grid-cols-[1fr_200px] lg:grid-cols-[1fr_240px] lg:gap-12">
+            <div className="relative mt-10 grid items-end gap-8 max-md:pb-8 max-md:pr-[12%] md:grid-cols-[minmax(0,1fr)_23%] lg:gap-12">
               <BrowserFrame src={project.desktopImage} url={project.url} name={project.name} />
-              <div className="mx-auto w-[58%] max-w-[240px] md:w-full">
+              <div className="max-md:absolute max-md:bottom-0 max-md:right-0 max-md:w-[24%]">
                 <PhoneFrame src={project.mobileImage} name={project.name} />
               </div>
             </div>
@@ -99,20 +116,6 @@ export default async function PortfolioPage() {
                   {project.summary}
                 </p>
                 <p className="mt-6 text-[16.5px] leading-relaxed text-[var(--fg-muted)]">{project.description}</p>
-                {project.url && (
-                  <ButtonLink href={project.url} external className="group mt-9 gap-2">
-                    Visit the live site
-                    {/* The one arrow on the site: it marks a link that leaves for the client's own website. */}
-                    <svg
-                      viewBox="0 0 16 16"
-                      aria-hidden
-                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    >
-                      <path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </ButtonLink>
-                )}
               </div>
 
               <div>

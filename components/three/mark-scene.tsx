@@ -5,20 +5,59 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { MotionValue } from "motion/react";
 import { MARK_PIECES, type MarkTone } from "@/lib/mark";
-import { Studio } from "./studio";
 
 const SCALE = 1 / 190;
 const CENTER = { x: 369, y: 253 };
 const DEPTH = 0.34;
 
-/* The logo's own colors (see --color-logo-* in globals.css). Finishes stay
-   low in metalness so the pieces keep their true color on paper instead of
-   mirroring the dark studio around them. */
-const MATERIALS: Record<MarkTone, THREE.MeshPhysicalMaterialParameters> = {
-  navy: { color: "#0d3960", metalness: 0.05, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.35 },
-  silver: { color: "#a5a5a5", metalness: 0.2, roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.45 },
-  graphite: { color: "#353533", metalness: 0.05, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.35 },
-};
+// Sample long studio lights in reflection space. The bevels catch narrow
+// highlights while the faces reflect broader bands of sky and midnight blue.
+function metal(tone: MarkTone) {
+  const tint = { navy: "#6aadff", graphite: "#98bbed", silver: "#e4f4ff" }[tone];
+  return new THREE.ShaderMaterial({
+    uniforms: { tint: { value: new THREE.Color(tint) } },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vEye;
+      void main() {
+        vec4 view = modelViewMatrix * vec4(position, 1.);
+        vEye = -view.xyz;
+        vNormal = normalMatrix * normal;
+        gl_Position = projectionMatrix * view;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 tint;
+      varying vec3 vNormal;
+      varying vec3 vEye;
+      float stripe(float x, float width) {
+        return exp(-abs(x) / width);
+      }
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 eye = normalize(vEye);
+        vec3 r = reflect(-eye, n);
+        float u = r.y + 0.65*r.x + 0.66;
+        float edge = pow(1.0 - max(dot(n, eye), 0.0), 2.);
+        float softbox = 0.035 + 0.85 * smoothstep(0.035, 0.28, u)
+          + 0.98 * stripe(u + 0.24, 0.115)
+          + 0.13 * stripe(r.x + 0.68, 0.06);
+        vec3 light = tint * softbox;
+        light += vec3(0.72,0.88,1.) * (stripe(u - 0.22, 0.045)
+          + 1.4 * stripe(r.y - 0.72, 0.08) + stripe(r.x - 0.8, 0.04));
+        light += vec3(.12,.46,1.) * (edge * 1.5 + stripe(r.y + 0.85, .065));
+        gl_FragColor = vec4(light,1.);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+interface MarkProps {
+  progress: MotionValue<number>;
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+}
 
 /** Deterministic pseudo random so server and client agree and reloads look the same. */
 function rand(seed: number) {
@@ -47,8 +86,8 @@ function usePieces(): PieceData[] {
         const geometry = new THREE.ExtrudeGeometry(new THREE.Shape(pts), {
           depth: DEPTH,
           bevelEnabled: true,
-          bevelThickness: 0.035,
-          bevelSize: 0.022,
+          bevelThickness: 0.025,
+          bevelSize: 0.012,
           bevelSegments: 4,
           curveSegments: 1,
         });
@@ -62,38 +101,36 @@ function usePieces(): PieceData[] {
           .multiplyScalar(3.2 + rand(i) * 1.6)
           .add(new THREE.Vector3(0, 0, (rand(i + 11) - 0.5) * 6));
         const spin = new THREE.Euler((rand(i + 3) - 0.5) * 3, (rand(i + 5) - 0.5) * 3, (rand(i + 7) - 0.5) * 2);
-        return { geometry, tone: piece.tone, dir, start, spin, delay: 0.25 + i * 0.09 };
+        return { geometry, tone: piece.tone, dir, start, spin, delay: i * 0.055 };
       }),
     [],
   );
 }
 
-function Mark({ progress, pointer }: { progress?: MotionValue<number>; pointer: React.RefObject<{ x: number; y: number }> }) {
+function Mark({ progress, x, y }: MarkProps) {
   const pieces = usePieces();
   const group = useRef<THREE.Group>(null);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
-  const materials = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(MATERIALS).map(([k, v]) => [k, new THREE.MeshPhysicalMaterial(v)]),
-      ) as Record<MarkTone, THREE.MeshPhysicalMaterial>,
-    [],
-  );
+  const materials = useMemo(() => ({
+    navy: metal("navy"),
+    silver: metal("silver"),
+    graphite: metal("graphite"),
+  }), []);
   const born = useRef<number | null>(null);
 
   useFrame((state, delta) => {
     const now = state.clock.elapsedTime;
     if (born.current === null) born.current = now;
     const t = now - born.current;
-    const scroll = progress?.get() ?? 0;
+    const scroll = progress.get();
 
     pieces.forEach((p, i) => {
       const mesh = refs.current[i];
       if (!mesh) return;
-      const k = easeOutQuart(THREE.MathUtils.clamp((t - p.delay) / 1.9, 0, 1));
+      const k = easeOutQuart(THREE.MathUtils.clamp((t - p.delay) / 1.25, 0, 1));
       const inv = 1 - k;
       // Assemble from scattered, then drift apart again as the hero scrolls away.
-      const spread = scroll * (0.9 + rand(i + 21) * 0.9);
+      const spread = 0.034 + scroll * (0.9 + rand(i + 21) * 0.9);
       mesh.position.set(
         p.start.x * inv + p.dir.x * spread,
         p.start.y * inv + p.dir.y * spread,
@@ -107,11 +144,12 @@ function Mark({ progress, pointer }: { progress?: MotionValue<number>; pointer: 
     });
 
     if (group.current) {
-      const px = pointer.current?.x ?? 0;
-      const py = pointer.current?.y ?? 0;
+      const px = x.get();
+      const py = y.get();
       const idle = Math.sin(t * 0.55) * 0.08;
-      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, px * 0.38 + idle + scroll * 0.6, 3, delta);
-      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, -py * 0.22 + scroll * 0.35, 3, delta);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, -0.31 + px * 0.29 + idle + scroll * 0.6, 3, delta);
+      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, 0.15 + py * 0.2 + scroll * 0.35, 3, delta);
+      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, -0.09 - px * 0.06, 4, delta);
       group.current.position.y = Math.sin(t * 0.8) * 0.05 + scroll * 0.6;
     }
   });
@@ -141,31 +179,17 @@ function Mark({ progress, pointer }: { progress?: MotionValue<number>; pointer: 
   );
 }
 
-export default function MarkScene({ progress, active = true }: { progress?: MotionValue<number>; active?: boolean }) {
-  const pointer = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-
+export default function MarkScene({ active, ...props }: MarkProps & { active: boolean }) {
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
       dpr={[1, 1.8]}
       camera={{ position: [0, 0, 7.4], fov: 32 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: true }}
       style={{ pointerEvents: "none" }}
       aria-hidden
     >
-      <Studio />
-      {/* Extra fill so each piece reads close to its flat logo color. */}
-      <ambientLight intensity={0.9} />
-      <Mark progress={progress} pointer={pointer} />
+      <Mark {...props} />
     </Canvas>
   );
 }

@@ -1,10 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Wrapper kept for layout. Sections no longer fade or slide in on scroll: the
@@ -43,7 +41,6 @@ export function WordsReveal({
   /** Animate on load. Used only for the opening headline. */
   immediate?: boolean;
 }) {
-  const reduce = useReducedMotion();
   const words = text.split(/\s+/).filter(Boolean);
   // Only the page's opening headline animates, once, on load.
   if (!immediate) return <Tag className={cn(className)}>{text}</Tag>;
@@ -51,24 +48,16 @@ export function WordsReveal({
   return (
     <Tag className={cn(className)}>
       <span className="sr-only">{text}</span>
-      <motion.span aria-hidden initial={reduce ? false : "hidden"} animate="shown" className="block">
+      <span aria-hidden className="block">
         {words.map((word, i) => (
-          <span key={i} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
-            <motion.span
-              className="inline-block will-change-transform"
-              variants={{
-                // Far enough below its mask that no part of a letter shows
-                // before it rises. No rotation, so corners can't poke out.
-                hidden: { y: "125%" },
-                shown: { y: "0%", transition: { duration: 0.9, ease: EASE, delay: delay + i * stagger } },
-              }}
-            >
+          <span key={i} className="inline-block max-w-full overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+            <span className="word-rise" style={{ animationDelay: `${delay + i * stagger}s` }}>
               {word}
-            </motion.span>
+            </span>
             {i < words.length - 1 ? " " : null}
           </span>
         ))}
-      </motion.span>
+      </span>
     </Tag>
   );
 }

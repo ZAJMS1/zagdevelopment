@@ -27,7 +27,7 @@ export function Cta({
           </Reveal>
         )}
         <Reveal delay={0.25}>
-          <ButtonLink href={href} size="lg" className="mt-10">
+          <ButtonLink href={href} size="lg" className="mt-10 bg-[var(--color-navy)] text-[var(--color-snow)] hover:bg-[var(--color-blue)]">
             {label}
           </ButtonLink>
         </Reveal>

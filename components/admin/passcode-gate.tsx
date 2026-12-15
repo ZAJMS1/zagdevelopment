@@ -63,20 +63,18 @@ export function PasscodeGate({ setupError }: { setupError: string | null }) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
               disabled={Boolean(setupError)}
-              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.06] pl-6 pr-16 text-[16px] text-[var(--fg)] placeholder:text-[var(--fg)]/35 transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:outline-none focus:ring-4 focus:ring-[var(--brand)]/25 disabled:opacity-50"
+              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.06] pl-6 pr-24 text-[16px] text-[var(--fg)] placeholder:text-[var(--fg)]/35 transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:outline-none focus:ring-4 focus:ring-[var(--brand)]/25 disabled:opacity-50"
             />
             <button
               type="submit"
               aria-label="Sign in"
               disabled={busy || !password}
-              className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-copper)] text-[var(--color-navy)] transition-opacity disabled:opacity-40"
+              className="absolute right-2 top-2 flex h-10 w-20 items-center justify-center rounded-full text-sm font-semibold bg-[var(--color-copper)] text-[var(--color-navy)] transition-opacity disabled:opacity-40"
             >
               {busy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-navy)]/30 border-t-[var(--color-navy)]" />
               ) : (
-                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
-                  <path d="M3 8h9.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                "Sign in"
               )}
             </button>
           </div>

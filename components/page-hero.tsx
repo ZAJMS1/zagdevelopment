@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LightTrails } from "@/components/light-trails";
 import { WordsReveal } from "@/components/reveal";
 
 /** Dark opening section used by every inner page. */
@@ -12,7 +13,8 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section data-tone="dark" className="relative overflow-hidden pb-20 pt-40 sm:pb-28 sm:pt-48">
+    <section data-tone="dark" className="relative overflow-hidden pb-14 pt-32 sm:pb-20 sm:pt-40">
+      <div className="inner-light"><LightTrails /></div>
       <div className="container-x relative">
         <WordsReveal as="h1" immediate delay={0.1} text={title} className="display-lg max-w-[22ch] text-[var(--fg)]" />
         {intro && (

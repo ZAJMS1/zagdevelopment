@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 
 let active: Lenis | null = null;
 
@@ -15,15 +16,16 @@ export function scrollToY(top: number) {
 /** Inertial smooth scrolling, skipped for reduced motion and the editor. */
 export function SmoothScroll() {
   const pathname = usePathname();
-  const disabled = pathname.startsWith("/configuration");
+  const reduce = usePrefersReducedMotion();
+  const disabled = reduce || pathname.startsWith("/configuration");
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    if (disabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (disabled) return;
     const instance = new Lenis({
       // A lighter glide than the default so the page follows the wheel closely.
       lerp: 0.14,
-      anchors: { offset: -88 },
+      anchors: { offset: -64 },
     });
     lenis.current = instance;
     active = instance;

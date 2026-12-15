@@ -1,77 +1,88 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef } from "react";
-import { motion, useScroll } from "motion/react";
+import { useRef, type PointerEvent } from "react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ButtonLink } from "@/components/ui/button";
 import { WordsReveal } from "@/components/reveal";
 import { ZagMark } from "@/components/zag-mark";
+import { LightTrails } from "@/components/light-trails";
 import { useCan3D, useNearViewport } from "@/components/three/use-webgl";
 import type { HomeContent } from "@/lib/content/types";
 
 const MarkScene = dynamic(() => import("@/components/three/mark-scene"), { ssr: false });
 
-/**
- * The landing hero. The ZAG mark is the subject, so it is drawn large: on wide
- * screens it fills the right side and just meets the right edge, on phones it
- * sits above the headline and just meets both sides.
- * It sits on paper in its original colors.
- */
-export function Hero({ home }: { home: HomeContent }) {
+export function Hero({ home, availability, location }: {
+  home: HomeContent;
+  availability: string;
+  location: string;
+}) {
   const ref = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const can3D = useCan3D();
   const visible = useNearViewport(ref, "0px");
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const drift = useSpring(useTransform(x, [-1, 1], [-26, 26]), { stiffness: 60, damping: 18 });
+  const lift = useSpring(useTransform(y, [-1, 1], [-44, 44]), { stiffness: 60, damping: 18 });
+
+  function follow(event: PointerEvent) {
+    if (!stage.current || !can3D) return;
+    const rect = stage.current.getBoundingClientRect();
+    x.set(Math.tanh(((event.clientX - rect.left) / rect.width - 0.5) * 2.8));
+    y.set(Math.tanh(((event.clientY - rect.top) / rect.height - 0.5) * 2.8));
+  }
 
   return (
-    <section
-      ref={ref}
-      data-tone="light"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden lg:justify-center"
+    <section ref={ref} data-tone="dark" className="home-hero" onPointerMove={follow}
+      onPointerDown={follow}
+      onPointerLeave={() => { x.set(0); y.set(0); }}
     >
-      {/* The mark. Its box is larger than the space it shows in, and the
-          section clips it, so the logo always runs off the page. */}
-      <div
-        aria-hidden
-        className="pointer-events-none relative h-[46svh] min-h-[300px] w-full lg:absolute lg:inset-0 lg:h-auto"
-      >
-        <div className="absolute left-1/2 top-[52%] aspect-[1.25] w-[148vw] max-w-none -translate-x-1/2 -translate-y-1/2 sm:w-[120vw] lg:left-[74%] lg:top-[55%] lg:w-[min(81vw,160svh)] lg:-translate-x-1/2">
-          {can3D ? (
-            <motion.div
-              className="absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.2 }}
-            >
-              <MarkScene progress={scrollYProgress} active={visible} />
-            </motion.div>
-          ) : can3D === false ? (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <ZagMark className="h-auto w-[80%]" />
+      <div className="studio-width flex flex-col">
+        <div className="hero-layout">
+          <div className="hero-copy">
+            <WordsReveal as="h1" immediate text={home.heroTitle} className="hero-title" />
+            <p className="lede mt-6 max-w-[42ch]">{home.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+              <ButtonLink href={home.primaryCta.href} size="lg">
+                {home.primaryCta.label}
+              </ButtonLink>
+              <ButtonLink href={home.secondaryCta.href} size="lg" variant="secondary" className="border-white/25 bg-transparent hover:border-[var(--brand)] hover:text-[var(--brand)]">
+                <svg aria-hidden viewBox="0 0 18 18" className="size-4 fill-none stroke-current stroke-[1.5] transition-transform duration-500 group-hover/btn:rotate-90">
+                  <rect x="1" y="1" width="6" height="6" rx="1" />
+                  <rect x="11" y="1" width="6" height="6" rx="1" />
+                  <rect x="1" y="11" width="6" height="6" rx="1" />
+                  <rect x="11" y="11" width="6" height="6" rx="1" />
+                </svg>
+                {home.secondaryCta.label}
+              </ButtonLink>
             </div>
-          ) : null}
+          </div>
+
+          <div aria-hidden ref={stage} className="mark-stage">
+            <motion.div className="hero-light" style={{ x: drift, y: lift, animationPlayState: visible ? "running" : "paused" }}>
+              <LightTrails />
+            </motion.div>
+            <div className="mark-object">
+              {can3D ? (
+                <MarkScene progress={scrollYProgress} active={visible} x={x} y={y} />
+              ) : (
+                <ZagMark className="h-auto w-[68%]" />
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="container-x relative z-10 pb-20 lg:pb-0 lg:pt-20">
-        <div className="max-w-[34rem] lg:max-w-[min(40vw,36rem)]">
-          <WordsReveal
-            as="h1"
-            immediate
-            delay={0.4}
-            text={home.heroTitle}
-            className="display-xl text-[var(--fg)]"
-          />
-
-          <p className="lede mt-6 max-w-[44ch]">{home.heroSubtitle}</p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <ButtonLink href={home.primaryCta.href} size="lg">
-              {home.primaryCta.label}
-            </ButtonLink>
-            <ButtonLink href={home.secondaryCta.href} size="lg" variant="ghost" className="px-0">
-              {home.secondaryCta.label}
-            </ButtonLink>
+        <div className="hero-foot">
+          <a href="#showcase" className="group inline-flex min-h-11 items-center gap-3 hover:text-[var(--brand)]">
+            <span aria-hidden className="flex h-6 w-4 justify-center rounded-full border border-current pt-1">
+              <span className="h-1.5 w-0.5 rounded-full bg-current transition-transform group-hover:translate-y-1" />
+            </span>
+            Scroll to explore
+          </a>
+          <div className="flex items-center gap-6">
+            <span className="hidden sm:inline">{location}</span>
+            {availability && <span className="availability">{availability}</span>}
           </div>
         </div>
       </div>

@@ -46,9 +46,9 @@ export const defaultContent: SiteContent = {
   },
 
   home: {
-    heroTitle: "Websites designed and built for small businesses.",
+    heroTitle: "Websites built for small businesses.",
     heroSubtitle:
-      "Every site is hand-coded, quick on any phone, and live in about five days.",
+      "We design and hand-code fast, mobile-friendly websites that go live in about five days.",
     primaryCta: { label: "Start your project", href: "/contact" },
     secondaryCta: { label: "See our work", href: "/portfolio" },
     showcaseTitle: "This is how a ZAG website comes together.",
@@ -293,7 +293,7 @@ export const defaultContent: SiteContent = {
         category: "Chinese buffet",
         location: "Springfield, Missouri",
         year: "2025",
-        url: "https://ichibanbuffet.vercel.app",
+        url: "https://ichibanbuffet.net",
         summary:
           "A clean website for a Springfield buffet with the prices and hours right on the first screen.",
         description:

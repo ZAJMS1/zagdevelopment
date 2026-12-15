@@ -6,7 +6,7 @@ import { Environment, Lightformer } from "@react-three/drei";
  * A studio lighting rig built from light panels, so metal surfaces have
  * something to reflect. Generated on the GPU: no HDR file is downloaded.
  */
-export function Studio({ rim = "#f0661e" }: { rim?: string }) {
+export function Studio({ rim = "#70bcff" }: { rim?: string }) {
   return (
     <>
       <ambientLight intensity={0.25} />

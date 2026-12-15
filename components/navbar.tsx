@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "@/components/logo";
 import { ButtonLink } from "@/components/ui/button";
+import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import { cn } from "@/lib/cn";
 
 export const NAV = [
@@ -19,7 +20,9 @@ export const NAV = [
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Navbar({ availability }: { availability: string }) {
+  const reduce = usePrefersReducedMotion();
   const pathname = usePathname();
+  const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,9 +41,25 @@ export function Navbar({ availability }: { availability: string }) {
   }
 
   useEffect(() => {
-    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        close();
+        toggle.current?.focus();
+      }
+    };
+    const background = document.querySelectorAll<HTMLElement>("main, footer");
+    background.forEach((el) => { el.inert = true; });
+    document.documentElement.style.overflow = "hidden";
+    desktop.addEventListener("change", close);
+    document.addEventListener("keydown", escape);
     return () => {
+      background.forEach((el) => { el.inert = false; });
       document.documentElement.style.overflow = "";
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("keydown", escape);
     };
   }, [open]);
 
@@ -48,54 +67,40 @@ export function Navbar({ availability }: { availability: string }) {
 
   return (
     <>
-      <header data-tone="dark" className="pointer-events-none fixed inset-x-0 top-0 z-50 !bg-transparent ![background-image:none]">
-        <div className="container-x pt-3 sm:pt-4">
-          <div
-            className={cn(
-              "pointer-events-auto flex h-[60px] items-center justify-between gap-4 rounded-full pl-5 pr-2 transition-[background-color,box-shadow,border-color] duration-500",
-              "border backdrop-blur-xl backdrop-saturate-150",
-              scrolled || open
-                ? "border-white/[0.08] bg-[rgb(11_42_71/0.9)] shadow-[0_10px_40px_-12px_rgb(0_0_0/0.6)]"
-                : "border-transparent bg-[rgb(11_42_71/0.9)]",
-            )}
-          >
-            <Logo />
-
-            <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+      <header data-tone="dark" className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
+        scrolled || open || pathname !== "/" ? "bg-[var(--bg)]/95 backdrop-blur-lg" : "bg-transparent",
+      )}>
+        <div className="studio-width">
+          <div className={cn(
+            "flex items-center justify-between gap-3 border-b border-white/12 transition-[padding] duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr]",
+            scrolled ? "py-2" : "py-3 sm:py-5",
+          )}>
+            <Logo className="justify-self-start" />
+            <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
               {NAV.map((item) => {
                 const active = pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-300",
-                      active ? "text-[var(--fg)]" : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
+                      "relative flex h-11 items-center text-[15px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:bg-[var(--brand)] after:transition-transform after:duration-300",
+                      active ? "text-[var(--brand)]" : "text-[var(--fg)] after:scale-x-0 hover:text-[var(--brand)] hover:after:scale-x-100",
                     )}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-white/[0.09]"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      />
-                    )}
                     {item.label}
                   </Link>
                 );
               })}
             </nav>
-
-            <div className="flex items-center gap-2">
-              {availability && (
-                <span className="hidden pr-2 text-[12.5px] text-[var(--fg-muted)] xl:inline">
-                  {availability}
-                </span>
-              )}
-              <ButtonLink href="/contact" size="sm" className="hidden sm:inline-flex">
+            <div className="flex items-center gap-2 justify-self-end">
+              <ButtonLink href="/contact" variant="secondary" size="sm" className="border-white/30 bg-transparent max-sm:gap-2 max-sm:px-3 max-sm:text-[13px] max-[360px]:hidden hover:border-[var(--brand)] hover:text-[var(--brand)]">
                 Start a project
               </ButtonLink>
               <button
+                ref={toggle}
                 type="button"
                 aria-label={open ? "Close menu" : "Open menu"}
                 aria-expanded={open}
@@ -123,25 +128,27 @@ export function Navbar({ availability }: { availability: string }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            data-lenis-prevent
             data-tone="dark"
-            className="fixed inset-0 z-40 flex flex-col justify-between px-6 pb-10 pt-28 lg:hidden"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto px-6 pb-8 pt-24 lg:hidden"
+            initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.7, ease: EASE }}
+            transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
           >
             <nav aria-label="Mobile" className="flex flex-col">
               {[{ href: "/", label: "Home" }, ...NAV, { href: "/contact", label: "Contact" }].map((item, i) => (
                 <motion.div
                   key={item.href}
-                  initial={{ y: 40, opacity: 0 }}
+                  initial={reduce ? false : { y: 24, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.8, ease: EASE, delay: 0.12 + i * 0.05 }}
+                  transition={{ duration: 0.45, ease: EASE, delay: 0.05 + i * 0.035 }}
                 >
                   <Link
                     href={item.href}
+                    onClick={() => setOpen(false)}
                     className={cn(
-                      "block border-b border-[var(--line)] py-4 text-[2rem] font-[760] tracking-[-0.03em] [font-stretch:112%]",
+                      "block border-b border-[var(--line)] py-[1.4svh] text-[clamp(1.5rem,4svh,2rem)] font-[600] tracking-[-0.03em] [font-stretch:112%]",
                       pathname === item.href ? "text-[var(--brand)]" : "text-[var(--fg)]",
                     )}
                   >
@@ -151,7 +158,7 @@ export function Navbar({ availability }: { availability: string }) {
               ))}
             </nav>
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
               className="text-sm text-[var(--fg-muted)]"

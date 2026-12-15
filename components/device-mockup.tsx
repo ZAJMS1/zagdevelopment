@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import { cn } from "@/lib/cn";
 
 /**
@@ -20,6 +21,7 @@ function ScrollingShot({
   progress: MotionValue<number>;
   sizes: string;
 }) {
+  const reduce = usePrefersReducedMotion();
   const frame = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(0);
   const y = useTransform(progress, [0.15, 0.85], [0, -overflow], { clamp: true });
@@ -27,7 +29,7 @@ function ScrollingShot({
   return (
     <div ref={frame} className="absolute inset-0 overflow-hidden bg-black">
       {src ? (
-        <motion.div style={{ y }} className="absolute inset-x-0 top-0">
+        <motion.div style={reduce ? undefined : { y }} className="absolute inset-x-0 top-0">
           <Image
             src={src}
             alt={alt}
@@ -62,6 +64,7 @@ export function DeviceMockup({
   name: string;
   className?: string;
 }) {
+  const reduce = usePrefersReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const laptopY = useTransform(scrollYProgress, [0, 1], [40, -40]);
@@ -70,7 +73,7 @@ export function DeviceMockup({
 
   return (
     <div ref={ref} className={cn("relative mx-auto w-full max-w-[980px] [perspective:1800px]", className)}>
-      <motion.div style={{ y: laptopY, rotateX: tilt }} className="relative mx-[4%] origin-bottom">
+      <motion.div style={reduce ? undefined : { y: laptopY, rotateX: tilt }} className="relative mx-[4%] origin-bottom">
         {/* lid */}
         <div className="relative rounded-[2.2%/3.4%] bg-[#0c0f15] p-[1.6%] shadow-[0_0_0_1px_rgb(255_255_255/0.07)_inset,0_50px_100px_-30px_rgb(0_0_0/0.55)]">
           <div className="relative aspect-[16/10] overflow-hidden rounded-[0.6%]">
@@ -85,7 +88,7 @@ export function DeviceMockup({
 
       {mobile && (
         <motion.div
-          style={{ y: phoneY }}
+          style={reduce ? undefined : { y: phoneY }}
           className="absolute -bottom-[6%] right-0 w-[23%] min-w-[92px] sm:right-[1%]"
         >
           <div className="relative rounded-[18%/8.5%] bg-[#1b1f27] p-[3.5%] shadow-[0_0_0_1px_rgb(255_255_255/0.1)_inset,0_40px_80px_-20px_rgb(0_0_0/0.6)]">
