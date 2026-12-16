@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { MotionValue } from "motion/react";
 import { MARK_PIECES, type MarkTone } from "@/lib/mark";
@@ -12,8 +12,7 @@ const DEPTH = 0.34;
 
 // Sample long studio lights in reflection space. The bevels catch narrow
 // highlights while the faces reflect broader bands of sky and midnight blue.
-function metal(tone: MarkTone, pointer: THREE.Vector3) {
-  const tint = { navy: "#6aadff", graphite: "#98bbed", silver: "#e4f4ff" }[tone];
+function metal(tint: string, pointer: THREE.Vector3) {
   return new THREE.ShaderMaterial({
     uniforms: { tint: { value: new THREE.Color(tint) }, pointer: { value: pointer } },
     vertexShader: `
@@ -46,7 +45,7 @@ function metal(tone: MarkTone, pointer: THREE.Vector3) {
         float softbox = 0.035 + 0.85 * smoothstep(0.035, 0.28, u)
           + 0.98 * stripe(u + 0.24, 0.115)
           + 0.13 * stripe(r.x + 0.68, 0.06);
-        vec3 light = tint * softbox;
+        vec3 light = tint * (0.35 + 0.65 * softbox);
         light += vec3(0.72,0.88,1.) * (stripe(u - 0.22, 0.045)
           + 1.4 * stripe(r.y - 0.72, 0.08) + stripe(r.x - 0.8, 0.04));
         light += vec3(.12,.46,1.) * (edge * 1.5 + stripe(r.y + 0.85, .065));
@@ -121,11 +120,16 @@ function Mark({ progress, x, y, proximity }: MarkProps) {
   const group = useRef<THREE.Group>(null);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const pointer = useMemo(() => new THREE.Vector3(), []);
-  const materials = useMemo(() => ({
-    navy: metal("navy", pointer),
-    silver: metal("silver", pointer),
-    graphite: metal("graphite", pointer),
-  }), [pointer]);
+  const canvas = useThree(state => state.gl.domElement);
+  const materials = useMemo(() => {
+    const colors = getComputedStyle(canvas);
+    const material = (tone: MarkTone) => metal(colors.getPropertyValue(`--mark-${tone}`).trim(), pointer);
+    return {
+      navy: material("navy"),
+      silver: material("silver"),
+      graphite: material("graphite"),
+    };
+  }, [canvas, pointer]);
   const born = useRef<number | null>(null);
 
   useFrame((state, delta) => {

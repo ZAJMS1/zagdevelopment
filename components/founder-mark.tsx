@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
-import { MARK_BOX, MARK_PIECES, type MarkTone } from "@/lib/mark";
+import { MARK_BOX, MARK_PIECES } from "@/lib/mark";
+import { MarkGradients } from "@/components/mark-gradients";
 import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import type { Founder } from "@/lib/content/types";
 
@@ -30,12 +31,6 @@ const target = facets.map(({ piece, corners }) => {
   return corners.map(vertex => dest[vertex]).join(" ");
 });
 
-const metals: Record<MarkTone, string[]> = {
-  navy: ["#d7f4ff", "#67baff", "#3477ba", "#b3e5ff", "#5e9edd"],
-  silver: ["#ffffff", "#cde6ff", "#8399b8", "#f6fdff", "#b1c9e5"],
-  graphite: ["#aecbed", "#7698bd", "#415d82", "#accced", "#587a9f"],
-};
-
 export function FounderMark({ founders }: { founders: Founder[] }) {
   const id = useId();
   const stage = useRef<HTMLElement>(null);
@@ -54,11 +49,7 @@ export function FounderMark({ founders }: { founders: Founder[] }) {
     <figure ref={stage} className="founder-mark">
       <svg aria-hidden viewBox="0 0 900 480" className="block w-full overflow-visible">
         <defs>
-          {Object.entries(metals).map(([tone, colors]) => (
-            <linearGradient key={tone} id={id + tone} x1=".25" y1="0" x2=".68" y2="1">
-              {colors.map((color, index) => <stop key={color} offset={index / 4} stopColor={color} />)}
-            </linearGradient>
-          ))}
+          <MarkGradients id={id} />
           <g id={id + "faces"}>
             {facets.map(({ piece, points, arc }, index) => {
               const delay = (joined ? index : facets.length - index - 1) * .055;
