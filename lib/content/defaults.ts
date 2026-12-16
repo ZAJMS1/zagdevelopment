@@ -314,15 +314,15 @@ export const defaultContent: SiteContent = {
   },
 
   about: {
-    title: "We're three students from Springfield who build websites for local businesses.",
+    title: "How we became ZAG.",
     intro:
-      "ZAG Development was started by three high school students from the Springfield, Missouri area. Most of the businesses we knew were stuck with a website that was ten years out of date, or paying far too much for one that still didn't look right. We started ZAG to fix that.",
+      "We’re three high school students from Springfield, Missouri. Zain writes the code, Andrew works with clients and Gavin designs the pages. Our initials make up the ZAG logo.",
     story: [
-      "The diners, farms, and shops our families have gone to for years all needed websites that didn't look like they'd been sitting in a drawer since 2014.",
-      "So we split the work three ways: engineering, design, and client communication. We build with hand-written Next.js, host on Vercel, and design for the screen most of your customers already use, which is their phone.",
-      "We stay small on purpose. When you email us, one of the three people who built your site writes back. Staying small is also how we keep our prices low.",
+      "We grew up going to the same diners, farms and shops our families still visit. Some of their websites hadn’t changed in years. Other owners were paying too much for a site they didn’t like.",
+      "We started ZAG to give those businesses another option. We design for phones first, write the code ourselves in Next.js and host each site on Vercel.",
+      "We stay small on purpose. It keeps our prices down, and when you email us, one of the people who built your site writes back.",
     ],
-    teamTitle: "You work directly with the three people who build your site.",
+    teamTitle: "Who you’ll work with",
     founders: [
       {
         id: "zain",
