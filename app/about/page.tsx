@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FounderMark } from "@/components/founder-mark";
+import { InstagramLink } from "@/components/instagram-link";
 import { WordsReveal } from "@/components/reveal";
 import { Cta } from "@/components/cta";
 import { getContent } from "@/lib/content";
@@ -51,7 +52,10 @@ export default async function AboutPage() {
 
       <section data-tone="light" id="team" className="py-16 sm:py-24 lg:py-32">
         <div className="container-x">
-          <h2 className="display-lg max-w-[22ch]">{about.teamTitle}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <h2 className="display-lg max-w-[22ch]">{about.teamTitle}</h2>
+            <InstagramLink variant="follow" />
+          </div>
           <div className="mt-10 border-b border-[var(--line)] sm:mt-16">
             {about.founders.map(f => (
               <article key={f.id} className="founder-row">

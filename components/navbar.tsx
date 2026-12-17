@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "@/components/logo";
+import { InstagramLink } from "@/components/instagram-link";
 import { ButtonLink } from "@/components/ui/button";
 import { usePrefersReducedMotion } from "@/components/use-reduced-motion";
 import { cn } from "@/lib/cn";
@@ -106,6 +107,7 @@ export function Navbar({ availability }: { availability: string }) {
               })}
             </nav>
             <div className="flex items-center gap-2 justify-self-end">
+              <InstagramLink variant="icon" />
               <ButtonLink href="/contact" variant="secondary" size="sm" className="border-white/30 bg-transparent max-sm:gap-2 max-sm:px-3 max-sm:text-[13px] max-[360px]:hidden hover:border-[var(--brand)] hover:text-[var(--brand)]">
                 Start a project
               </ButtonLink>
@@ -166,8 +168,9 @@ export function Navbar({ availability }: { availability: string }) {
               initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
-              className="text-sm text-[var(--fg-muted)]"
+              className="flex flex-col items-start gap-3 pt-6 text-sm text-[var(--fg-muted)]"
             >
+              <InstagramLink />
               {availability}
             </motion.div>
           </motion.div>

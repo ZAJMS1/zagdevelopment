@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Reveal, WordsReveal } from "@/components/reveal";
 import { ContactForm } from "@/components/contact-form";
+import { InstagramLink } from "@/components/instagram-link";
 import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default async function ContactPage() {
                 </div>
               ))}
             </dl>
+            <div className="mt-5"><InstagramLink /></div>
           </Reveal>
 
           {contact.prompts.length > 0 && (

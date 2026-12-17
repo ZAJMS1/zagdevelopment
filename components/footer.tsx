@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { InstagramLink } from "@/components/instagram-link";
 import { NAV } from "@/components/navbar";
 import type { SiteInfo } from "@/lib/content/types";
 
@@ -19,6 +20,7 @@ export function Footer({ site }: { site: SiteInfo }) {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-5 text-[15px] leading-relaxed text-[var(--fg-muted)]">{site.metaDescription}</p>
+            <div className="mt-3"><InstagramLink /></div>
           </div>
 
           <div>
