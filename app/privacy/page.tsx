@@ -14,7 +14,7 @@ export default async function PrivacyPage() {
   return (
     <LegalPage
       updated="December 14, 2026"
-      title="How we handle the information you share with us."
+      document="privacy"
       intro="This policy covers zagdevelopment.com. We collect as little as we can, we don't track you, and we never sell what you tell us."
     >
       <LegalSection title="Who we are">
@@ -25,7 +25,7 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="What we collect when you contact us">
+      <LegalSection title="What we collect when you contact us" label="Contact information">
         <p>
           The contact form asks for your name, email address, and a message. You can also add your
           business name, phone number, and a rough budget. When you send it, those details are emailed to
@@ -38,7 +38,7 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="What we collect when you pay us">
+      <LegalSection title="What we collect when you pay us" label="Payment information">
         <p>
           Deposits and monthly plans are paid through Stripe Checkout. Your card or bank details go
           straight to Stripe and never pass through our servers. Stripe tells us your name, email
@@ -54,7 +54,7 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="What is recorded automatically">
+      <LegalSection title="What is recorded automatically" label="Automatic collection">
         <p>
           This site is hosted on Vercel. Like most web hosts, Vercel keeps standard request logs, such
           as IP address, browser type, the page requested, and the time, to keep the site running and
@@ -72,14 +72,14 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Cookies on this site">
+      <LegalSection title="Cookies on this site" label="Cookies">
         <p>
           Visitors don&apos;t get any cookies from us. The only cookie this site sets is a sign-in cookie
           for our own team when we use the site editor.
         </p>
       </LegalSection>
 
-      <LegalSection title="Who we share information with">
+      <LegalSection title="Who we share information with" label="Sharing information">
         <p>We never sell or rent your information. We only share it with the services we rely on to run the business:</p>
         <ul>
           <li>Vercel, which hosts the website.</li>
@@ -106,7 +106,7 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="This site is meant for adults">
+      <LegalSection title="This site is meant for adults" label="Age restrictions">
         <p>
           Our services are for business owners. We don&apos;t knowingly collect information from
           children under 13. If you think a child has sent us information, email us and we&apos;ll
@@ -114,7 +114,7 @@ export default async function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Changes to this policy">
+      <LegalSection title="Changes to this policy" label="Policy changes">
         <p>
           If we change how we handle information, we&apos;ll update this page and the date at the top.
         </p>
