@@ -126,7 +126,7 @@ To change the password later, see [`SECURITY.md`](./SECURITY.md#changing-the-edi
 
 ## Portfolio screenshots
 
-The screenshots in `public/work/` are captured from the live client sites. The `*-full.jpeg` files are full-page captures that scroll inside the device mockups. The `*-screen.jpg` and `*-phone.jpg` files are the textures for the 3D laptop and phone on the home page. New projects can upload their own screenshots in the editor.
+The screenshots in `public/work/` are full-page desktop and mobile captures from the live client sites. The homepage and portfolio share these images. The device frames preview the top of each capture, and selecting a frame opens the full, scrollable screenshot. New projects can upload their own screenshots in the editor.
 
 ## What's intentionally not built yet
 

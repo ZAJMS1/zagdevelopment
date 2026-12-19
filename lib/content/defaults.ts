@@ -275,16 +275,16 @@ export const defaultContent: SiteContent = {
         year: "2026",
         url: "https://9livestavern.com",
         summary:
-          "A dark, warm website for an old-English tavern in downtown Ozark. The owners update it themselves with an editor we built for them.",
+          "Guests can browse the tavern's nine house cocktails or let a roll of the dice pick one for them.",
         description:
-          "9 Lives Tavern sits in a 1905 building on Church Street, and the owners wanted the website to feel like the room itself. We built the site around their drinks menu, an events calendar that syncs from their Google Calendar, a gallery of specials, and a merch catalog. Amos and Shelby change the specials, events, and photos on their own through a password-protected editor we made for them.",
-        desktopImage: "/work/ninelives-full.jpeg",
-        mobileImage: "/work/ninelives-mobile-full.jpeg",
+          "We gave each drink a turn in the spotlight, with warm lighting and gold lettering inspired by the tavern's home in a 1905 building on Church Street. On a phone, the menu and specials sit just above the cocktails, with today's hours and the address below. Amos and Shelby can update specials and photos themselves, and their events sync from Google Calendar.",
+        desktopImage: "/work/ninelives-full.webp",
+        mobileImage: "/work/ninelives-mobile-full.webp",
         highlights: [
-          "Owner editor",
-          "Live drinks menu",
-          "Synced events calendar",
-          "Visitor analytics",
+          "Interactive cocktail gallery",
+          "Random drink picker",
+          "Events synced from Google Calendar",
+          "Built-in editor for the owners",
         ],
       },
       {
